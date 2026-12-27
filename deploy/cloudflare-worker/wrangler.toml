@@ -1,0 +1,9 @@
+name = "catalogueai-proxy"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Replace both values before deploying. The route must be on a domain in your Cloudflare account.
+routes = [{ pattern = "catalogue.yourdomain.in", custom_domain = true }]
+
+[vars]
+ORIGIN = "https://catalogueai-REPLACE.a.run.app"
