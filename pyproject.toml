@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "catalogueai"
+version = "0.1.0"
+description = "Turn a product Excel sheet and a photos folder into fact-checked sales material."
+requires-python = ">=3.12"
+dependencies = [
+  "openpyxl>=3.1",
+  "pillow>=10.1",
+  "reportlab>=4.0",
+  "qrcode>=7.4",
+]
+
+[project.optional-dependencies]
+llm = ["anthropic>=0.40"]
+dev = ["pytest>=8", "pypdf>=4"]
+
+[project.scripts]
+catalogueai = "catalogueai.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+catalogueai = ["web_assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

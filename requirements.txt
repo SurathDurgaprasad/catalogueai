@@ -1,0 +1,10 @@
+openpyxl==3.1.5
+pillow==13.0.0
+reportlab==5.2.0
+qrcode==8.3.1
+# optional LLM copy writer
+anthropic==2.25.0
+# dev / tests
+pytest==9.2.0
+pypdf==7.4.2
+# optional, used only for the manual PDF render check: pypdfium2
