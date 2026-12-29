@@ -44,24 +44,86 @@ PUBLIC_PREFIX = "/c/"   # the published catalogue, open to buyers without a logi
 E = html.escape
 
 CSS = """
-:root{--b:#2f3b33;--ink:#1b1b22;--mut:#666;--line:#e3e3ea}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink)}
-header{background:var(--b);color:#fff;padding:18px 5vw}header h1{margin:0;font-size:24px}
-main{padding:20px 5vw;max-width:1200px}section{margin-bottom:28px}
-table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
-.st{font-size:12px;padding:2px 8px;border-radius:99px;background:#eee}.st.approved,.st.published{background:#d8f0dc}
-.st.invalid{background:#f6d6d6}pre{background:#fff7ed;border-radius:10px;padding:10px 14px;white-space:pre-wrap}
-button,input[type=submit]{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--b);background:#fff;color:var(--b);cursor:pointer;font:inherit}
-.pri{background:var(--b);color:#fff}input[type=text]{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px}
-form.inline{display:inline}.msg{background:#eef6f0;border-radius:10px;padding:10px 14px}
+:root{color-scheme:light dark;--ground:#f5f5f1;--paper:#fff;--sunk:#ecebe5;--ink:#251a12;--muted:#5f5348;--line:#dcd9d0;
+--act:#2c3e8f;--on-act:#fff;--brass:#b98b2f;--terra:#b3502f;--ok:#dcece9;--ok-bar:#1f8a7f;--flag:#f6e3da;--flag-bar:#b3502f;
+--disp:Gloock,Georgia,"Times New Roman",serif;--body:"Schibsted Grotesk","Segoe UI",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ground:#1b1511;--paper:#251d17;--sunk:#2c231c;--ink:#f1ebe3;
+--muted:#c2b6a8;--line:#3d3229;--act:#a9b6f5;--on-act:#141a3a;--ok:#173431;--flag:#3f2419}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--ground:#1b1511;--paper:#251d17;--sunk:#2c231c;--ink:#f1ebe3;--muted:#c2b6a8;
+--line:#3d3229;--act:#a9b6f5;--on-act:#141a3a;--ok:#173431;--flag:#3f2419}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.08;margin:0}
+p{margin:0}a{color:var(--act);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--act);outline-offset:3px;border-radius:4px}
+.top{padding:14px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--paper)}
+.top .in,main{max-width:1100px;margin:0 auto}
+.mark{display:inline-flex;align-items:center;gap:10px;font-family:var(--disp);font-size:24px;color:var(--ink);text-decoration:none}
+.mark svg{width:30px;height:30px}
+main{padding:28px max(5vw,16px) 56px;display:grid;gap:22px}
+.intro h1{font-size:clamp(30px,4vw,42px)}.intro p{color:var(--muted);margin-top:8px;max-width:62ch}
+section.step{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,26px);display:grid;gap:14px}
+section.step>h2{display:flex;gap:12px;align-items:center;font-size:clamp(24px,3vw,30px)}
+section.step>h2 i{font-style:normal;flex:0 0 36px;height:36px;border-radius:50%;display:grid;place-items:center;
+font:700 16px/1 var(--body);border:1.5px solid var(--ink)}
+section.step.done>h2 i{background:var(--ink);color:var(--ground)}
+.hint{color:var(--muted);font-size:15px;max-width:68ch}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px}
+.drop{display:grid;gap:6px;padding:16px;border:1.5px dashed var(--line);border-radius:12px;background:var(--ground);cursor:pointer}
+.drop:hover{border-color:var(--act)}.drop b{font-weight:500}.drop small{color:var(--muted);font-size:14px}
+.drop input{font:inherit;font-size:16px;max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+button,input[type=submit]{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--act);background:transparent;
+color:var(--act);cursor:pointer;font:500 16px/1 var(--body)}
+.pri{background:var(--act);color:var(--on-act)}
+input[type=text]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;
+background:var(--ground);color:var(--ink);width:14em;max-width:100%}
+input[type=text]:focus{border-color:var(--act)}
+pre{margin:0;background:var(--sunk);border-left:4px solid var(--brass);border-radius:4px 10px 10px 4px;padding:12px 14px;
+white-space:pre-wrap;word-break:break-word;font:14px/1.6 ui-monospace,Consolas,monospace}
+pre.good{background:var(--ok);border-color:var(--ok-bar)}pre.bad{background:var(--flag);border-color:var(--flag-bar)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+td,th{border-bottom:1px solid var(--line);padding:12px 10px 12px 0;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:14px}
+td small{color:var(--muted)}
+.st{display:inline-block;font-size:14px;padding:2px 10px;border-radius:99px;background:var(--sunk)}
+.st.approved,.st.published{background:var(--ok)}.st.invalid{background:var(--flag)}
+.acts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.acts>a{display:inline-flex;align-items:center;min-height:44px}
+form.inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.msg{background:var(--ok);border-left:4px solid var(--ok-bar);border-radius:4px 12px 12px 4px;padding:12px 16px}
+.msg pre{margin-top:8px}
+.live{background:var(--ink);color:var(--ground);border-color:var(--ink)}.live a{color:inherit}
+.live :focus-visible{outline-color:var(--ground)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 """
+
+MARK = ('<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="4" y="6" width="12" height="20" rx="2" fill="#2c3e8f" '
+        'transform="rotate(-14 10 26)"/><rect x="9" y="5" width="12" height="20" rx="2" fill="#b3502f" '
+        'transform="rotate(-2 15 25)"/><rect x="14" y="5" width="12" height="20" rx="2" fill="#b98b2f" '
+        'transform="rotate(12 20 25)"/></svg>')
+FONTS = ("<link rel='preconnect' href='https://fonts.googleapis.com'>"
+         "<link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>"
+         "<link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Gloock&"
+         "family=Schibsted+Grotesk:wght@400;500;700&display=swap'>")
 
 
 def _page(title: str, body: str) -> bytes:
     return (f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>"
             f"<meta name='viewport' content='width=device-width, initial-scale=1'>"
-            f"<title>{E(title)}</title><style>{CSS}</style></head><body><header><h1>catalogueai</h1></header>"
+            f"<title>{E(title)}</title>{FONTS}<style>{CSS}</style></head><body>"
+            f"<header class=top><div class=in><a class=mark href='/'>{MARK}CatalogueAI</a></div></header>"
             f"<main>{body}</main></body></html>").encode()
+
+
+def _step(n: int, title: str, done: bool, body: str) -> str:
+    state = " done" if done else ""
+    label = f"Step {n}{', done' if done else ''}: "
+    return (f"<section class='step{state}'><h2><i aria-hidden=true>{n}</i><span class=vh>{label}</span>{title}</h2>"
+            f"{body}</section>")
 
 
 def _safe_extract(zf: zipfile.ZipFile, dest: Path) -> int:
@@ -116,16 +178,24 @@ class App:
 
     # ---- dashboard --------------------------------------------------------
     def dashboard(self, approver_default: str = "") -> bytes:
-        parts = []
+        builds = list_builds(self.ws)
+        published = self.latest_published()
+        parts = ["<div class=intro><h1>Your catalogue builds</h1><p>Upload the product sheet and photos, read the "
+                 "row-by-row check, build drafts, then approve and publish. Nothing reaches buyers until a person "
+                 "approves it.</p></div>"]
         if self.flash:
-            parts.append(f"<p class=msg role=status>{self.flash}</p>")
+            parts.append(f"<div class=msg role=status>{self.flash}</div>")
             self.flash = ""
-        parts.append("""<section><h2>1. Upload</h2>
+        parts.append(_step(1, "Upload", self.xlsx.is_file(), """
 <form method=post action=/upload enctype=multipart/form-data>
-<p><label>Product sheet (.xlsx, "Products" sheet) <input type=file name=xlsx accept=.xlsx></label></p>
-<p><label>Product photos (several files or one .zip) <input type=file name=photos multiple accept=".png,.jpg,.jpeg,.webp,.zip"></label></p>
-<input class=pri type=submit value="Upload and check"></form>
-<p><a href=/template>Download a blank template</a></p></section>""")
+<div class=files>
+<label class=drop><b>Product sheet (.xlsx, "Products" sheet)</b><small>One row per product. Uploading a new sheet replaces the old one.</small>
+<input type=file name=xlsx accept=.xlsx></label>
+<label class=drop><b>Product photos (several files or one .zip)</b><small>PNG, JPG or WebP. File names must match the photo column.</small>
+<input type=file name=photos multiple accept=".png,.jpg,.jpeg,.webp,.zip"></label>
+</div>
+<p class=row style="margin-top:14px"><input class=pri type=submit value="Upload and check">
+<a href=/template>Download a blank template</a></p></form>"""))
         if self.xlsx.is_file():
             try:
                 issues = validate(load_rows(self.xlsx), self.photos)
@@ -133,25 +203,25 @@ class App:
             except Exception as exc:  # noqa: BLE001 - an unreadable workbook is shown, not raised
                 issues, report = [None], f"The workbook could not be read: {exc}"
             n_photos = len([p for p in self.photos.glob("*") if p.is_file()]) if self.photos.is_dir() else 0
-            parts.append(f"<section><h2>2. Check and build</h2><p>Sheet uploaded, {n_photos} photo(s) on file.</p>"
-                         f"<pre>{E(report)}</pre>")
+            body = (f"<p>Sheet uploaded, {n_photos} photo(s) on file.</p>"
+                    f"<pre class={'bad' if issues else 'good'}>{E(report)}</pre>")
             if not issues:
-                parts.append("<form method=post action=/build><button class=pri>Build drafts</button></form>")
+                body += ("<form method=post action=/build class=row><button class=pri>Build drafts</button>"
+                         "<span class=hint>Makes the PDF, web catalogue, WhatsApp cards and price lists as a draft.</span></form>")
             else:
-                parts.append("<p>Fix these rows in the sheet and upload it again.</p>")
-            parts.append("</section>")
-        builds = list_builds(self.ws)
+                body += "<p>Fix these rows in the sheet and upload it again.</p>"
+            parts.append(_step(2, "Check and build", bool(builds), body))
         if builds:
             rows = []
             for b in reversed(builds):
                 bid = E(b["build_id"])
                 st = b["status"]
                 cls = "invalid" if "invalid" in st else st
-                acts = [f"<a href='/drafts/{quote(b['build_id'])}/web/index.html'>preview</a>",
-                        f"<a href='/drafts/{quote(b['build_id'])}/catalogue.pdf'>PDF</a>"]
+                acts = [f"<a href='/drafts/{quote(b['build_id'])}/web/index.html'>Preview the web catalogue</a>",
+                        f"<a href='/drafts/{quote(b['build_id'])}/catalogue.pdf'>Open the PDF</a>"]
                 if st in ("draft", "approval invalid (edited after approval)"):
                     acts.append(f"<form class=inline method=post action=/approve><input type=hidden name=build_id value='{bid}'>"
-                                f"<label>Approved by <input type=text name=by required value='{E(approver_default)}'></label> "
+                                f"<label>Approved by <input type=text name=by required autocomplete=name value='{E(approver_default)}'></label> "
                                 f"<button class=pri>Approve</button></form>")
                 if st == "approved":
                     acts.append(f"<form class=inline method=post action=/publish><input type=hidden name=build_id value='{bid}'>"
@@ -159,13 +229,14 @@ class App:
                 by = f" by {E(b['approved_by'])}" if b["approved_by"] else ""
                 rows.append(f"<tr><td><code>{bid}</code><br><small>{E(b['created_at'])}</small></td>"
                             f"<td><span class='st {E(cls)}'>{E(st)}</span>{by}</td><td>{b['products']}</td>"
-                            f"<td>{' · '.join(acts)}</td></tr>")
-            parts.append("<section><h2>3. Approve and publish</h2><p>Nothing is published until a person approves "
-                         "the build. Any change to a build's files after approval cancels the approval.</p>"
-                         "<table><tr><th>Build</th><th>Status</th><th>Products</th><th></th></tr>"
-                         + "".join(rows) + "</table></section>")
-        if self.latest_published():
-            parts.append("<section><h2>Published</h2><p>Public catalogue for buyers: <a href='/c/'>/c/</a> "
+                            f"<td><div class=acts>{''.join(acts)}</div></td></tr>")
+            parts.append(_step(3, "Approve and publish", published is not None,
+                               "<p class=hint>Nothing is published until a person approves the build. Any change to a "
+                               "build's files after approval cancels the approval.</p>"
+                               "<div class=tw><table><tr><th>Build</th><th>Status</th><th>Products</th><th>Actions</th></tr>"
+                               + "".join(rows) + "</table></div>"))
+        if published:
+            parts.append("<section class='step live'><h2>Published</h2><p>Public catalogue for buyers: <a href='/c/'>/c/</a> "
                          "(PDF: <a href='/c/catalogue.pdf'>/c/catalogue.pdf</a>). Dealer price lists stay private.</p></section>")
         return _page("catalogueai", "".join(parts))
 
