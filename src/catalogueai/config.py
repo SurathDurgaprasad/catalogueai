@@ -5,7 +5,7 @@ import os
 from dataclasses import dataclass
 from typing import Mapping
 
-DEFAULT_WHATSAPP_NUMBER = "+91 90000 00001"  # placeholder sample number
+DEFAULT_WHATSAPP_NUMBER = "+91 90000 00001"  # PLACEHOLDER, not a real number: set CATALOGUEAI_WHATSAPP_NUMBER
 DEFAULT_BUSINESS_NAME = "Sahara Kitchenware (Sample)"  # invented business
 
 

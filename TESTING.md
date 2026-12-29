@@ -12,8 +12,8 @@ cd catalogueai
 Linux / macOS: `.venv/bin/python -m pytest` (same options). Without an install, from the repo root:
 `PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider`.
 
-Two tests need tools outside Python and are skipped when they are missing: `test_factcheck_js.py`
-needs `node`, and `test_demo.py` needs `pdftoppm` (poppler-utils).
+Three tests need tools outside Python and are skipped when they are missing: `test_factcheck_js.py`
+and `test_byok_js.py` need `node`, and `test_demo.py` needs `pdftoppm` (poppler-utils).
 
 The tests need the packages in `requirements.txt` (pytest and pypdf, which the PDF assertions
 use) installed in `.venv`.
@@ -21,10 +21,32 @@ use) installed in `.venv`.
 **No network.** The web app tests start a server on 127.0.0.1 and allow connections to that
 address only. The autouse `no_network` fixture in `tests/conftest.py` patches
 `socket.create_connection` and `socket.socket.connect` to raise, and it removes
-`ANTHROPIC_API_KEY`. Every LLM test injects a fake client. Any real network call would fail
-the test.
+`ANTHROPIC_API_KEY`, `USE_SERVER_KEY` and `CATALOGUEAI_PUBLIC_DEMO`. Every LLM test injects a fake
+client (the web app tests patch the client factory). Any real network call would fail the test.
 
-## Latest run (2026-12-29, Linux)
+## Latest run (2026-12-29, Linux, open-source branch)
+
+Command: `PYTHONPATH=src python3 -m pytest -p no:cacheprovider -o addopts=""`, Python 3.13.18,
+node 22, pdftoppm present. The `qrcode` package was not installed and could not be installed in
+that environment, so a local stand-in module outside the repository (never committed) drew a blank
+square for the QR code, as in the run below. `anthropic` was not installed either; every AI test
+uses a fake client.
+
+```
+tests/test_byok.py ............................                          [ 28%]
+tests/test_byok_js.py .                                                  [ 29%]
+tests/test_cli.py .....                                                  [ 34%]
+tests/test_demo.py .                                                     [ 35%]
+tests/test_factcheck.py .....................                            [ 56%]
+tests/test_factcheck_js.py .                                             [ 57%]
+tests/test_outputs.py ........                                           [ 65%]
+tests/test_publishing.py ...............                                 [ 80%]
+tests/test_validation.py ...........                                     [ 91%]
+tests/test_webapp.py ........                                            [100%]
+============================= 99 passed ==============================
+```
+
+## Earlier run (2026-12-29, Linux, before the open-source changes)
 
 Command: `PYTHONPATH=src python3 -m pytest -p no:cacheprovider -o addopts=""` on Linux, Python 3.13, node 22
 
@@ -63,7 +85,9 @@ demo and JS-mirror tests were added.
 | `test_cli.py` | 5 | End to end through `main()`: sample, validate, build, publish refused (exit 2), approve, list, publish; `validate` on the seeded bad sheet exits 1 with row numbers; `build` on a bad sheet exits 1; approving an unknown build exits 2; `template` writes a blank workbook |
 | `test_webapp.py` | 8 | Local web app: upload (sheet + zip of photos), check, build, preview a draft, publish refused before approval, approval needs a name, approve, publish, public `/c/` page, CSS and PDF; a bad sheet shows row-numbered problems and no build is made; template download; zip upload flattened (no `../` escape, non-images skipped); hosted mode: login required, wrong password refused, cross-site and Origin-less posts refused, allowed origin accepted, drafts need the login, price lists and the manifest not reachable from `/c/` (`..` and `%2e%2e`); refuses a public address without a password |
 | `test_factcheck_js.py` | 1 | The demo page's `factcheck.js` flags exactly the same (kind, text) violations as `factcheck.py` for 11 phrases x 12 sample products (skipped without node) |
-| `test_demo.py` | 1 | `demo/build_demo.py` builds the landing page from a fresh sample build; no placeholders left; plans section present; every image it references exists (skipped without pdftoppm) |
+| `test_demo.py` | 1 | `demo/build_demo.py` builds the landing page from a fresh sample build; no placeholders left; the "Free and open source" section and GitHub link present, no pricing; the key dialog (password field, "Remember on this device") and `config.js` present; every image it references exists (skipped without pdftoppm) |
+| `test_byok.py` | 28 | Bring your own key: the `X-Anthropic-Key` header key builds the client; no header gives template copy even when the server has `ANTHROPIC_API_KEY`; the server key only with `USE_SERVER_KEY=1` (logged in) or a 127.0.0.1 server, never in the public demo; malformed headers ignored; error text scrubbed of the key; a rejected key stops after one call; a missing SDK falls back. `/api/copy`: template without a key, AI with one, the key absent from responses, headers, access logs and every file a build writes; bad input refused (400/415); CORS for the GitHub Pages origin and localhost with the key header, other origins refused; rate limit (429). Dashboard key panel present and never prefilled; `/assets/byok.js` served. Public demo: a visit creates nothing, posts without Origin refused, each browser its own workspace and drafts, sessions expire and are capped, path-like cookies ignored, public bind allowed only in demo mode |
+| `test_byok_js.py` | 1 | `byok.js` in node with a stand-in DOM: never prefilled, empty save shows a field error and focuses it, save without "Remember" uses sessionStorage only, with it localStorage only, the input is cleared and the key never appears in the message, the header carries the key, remove clears both stores and returns to template mode, a non `sk-ant-` key warns, `apiBase` trailing slash trimmed (skipped without node) |
 
 ## Manual checks done (2026-12-27)
 
@@ -87,6 +111,9 @@ demo and JS-mirror tests were added.
 - PDFs and PNG cards show prices as "Rs." because the built-in reportlab fonts have no rupee sign. The web catalogue shows ₹.
 - Fonts on the share cards depend on Windows fonts (Bahnschrift, Segoe UI) and fall back to Pillow's default font elsewhere.
 - Output is English only. NATIVE_REVIEW.md lists 0 strings.
+- The key dialog, "Write with Claude", the dashboard key panel and the public demo sessions were
+  tested through HTTP requests and a node stand-in DOM, not in a real browser. A real Claude call
+  with a visitor key, the Hugging Face Space and the Pages workflow have not run yet.
 
 ## Run on Linux with packages installed (2026-12-29)
 
