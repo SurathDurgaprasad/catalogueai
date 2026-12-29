@@ -16,25 +16,7 @@ from catalogueai.publishing import approve, create_build, list_builds, publish
 from catalogueai.webapp import App, Security, _safe_extract, make_handler, make_server
 from http.server import ThreadingHTTPServer
 
-_REAL_CREATE = socket.create_connection
-_REAL_CONNECT = socket.socket.connect
 AUTH = {"Authorization": "Basic " + base64.b64encode(b"admin:s3cret-pass").decode()}
-
-
-@pytest.fixture
-def loopback_only(no_network, monkeypatch):
-    def create(addr, *a, **k):
-        if addr[0] not in ("127.0.0.1", "localhost"):
-            raise RuntimeError("Network access attempted during tests")
-        return _REAL_CREATE(addr, *a, **k)
-
-    def connect(self, addr):
-        if isinstance(addr, tuple) and addr[0] not in ("127.0.0.1", "localhost"):
-            raise RuntimeError("Network access attempted during tests")
-        return _REAL_CONNECT(self, addr)
-
-    monkeypatch.setattr(socket, "create_connection", create)
-    monkeypatch.setattr(socket.socket, "connect", connect)
 
 
 def _start(ws, sec):
