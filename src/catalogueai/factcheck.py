@@ -129,3 +129,9 @@ def check_copy(text: str, product: Product) -> FactCheck:
     # de-duplicate (same kind + text)
     uniq = list({(v.kind, v.text): v for v in violations}.values())
     return FactCheck(ok=not uniq, violations=uniq)
+
+
+def vocabulary() -> dict[str, list[str]]:
+    """The checker's word lists, for the browser preview in web_assets/factcheck.js."""
+    return {"materials": list(MATERIALS), "claims": list(CLAIMS),
+            "superlatives": list(SUPERLATIVES), "number_words": list(NUMBER_WORDS)}
