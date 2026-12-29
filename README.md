@@ -1,7 +1,8 @@
 # catalogueai
 
-catalogueai is a Python command-line tool for a small manufacturer or distributor. It turns a
-product Excel sheet and a folder of photos into sales material:
+catalogueai is a Python tool for a small manufacturer or distributor, with a command line and a
+small web app (local, or hosted with a password). It turns a product Excel sheet and a folder of
+photos into sales material:
 
 1. **PDF catalogue**: a cover page, one section per category, and product cards with photos.
 2. **Static web catalogue**: plain HTML, CSS and JS. You can search it and filter it by category,
@@ -40,7 +41,18 @@ py -3.14 -m venv .venv
 copy .env.example .env   # optional; edit values. Never commit .env
 ```
 
-Everything is installed into `.venv`. Nothing is installed globally.
+Linux / macOS:
+
+```bash
+cd catalogueai
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install -e .
+cp .env.example .env     # optional; edit values. Never commit .env
+```
+
+Everything is installed into `.venv`. Nothing is installed globally. On Linux/macOS use
+`.venv/bin/catalogueai` wherever the examples below say `.venv\Scripts\catalogueai`, and `/` for `\`.
 
 ## Usage
 
@@ -48,6 +60,7 @@ Everything is installed into `.venv`. Nothing is installed globally.
 $C = ".venv\Scripts\catalogueai"   # or: .venv\Scripts\python -m catalogueai
 
 & $C sample input                                    # sample products.xlsx + drawn photos
+& $C template my-products.xlsx                       # blank sheet with the header row and a "How to fill" sheet
 & $C sample bad --with-errors                        # sample sheet seeded with problems
 & $C validate input\products.xlsx --photos input\photos       # exit code 1 if problems
 & $C build input\products.xlsx --photos input\photos --workspace .   # -> drafts\<build-id>
@@ -69,6 +82,24 @@ Row 5 [KW-FRY-003]  duplicate_sku  sku: SKU 'KW-FRY-003' duplicates row 4
 Row 7 [KW-STO-006]  price_above_mrp  dealer_price_bronze: Dealer price 1099 in 'dealer_price_bronze' is above MRP 999
 Row 9 [KW-STO-008]  blank_required  name: Required field 'name' is blank
 ```
+
+### Web app
+
+```powershell
+& $C serve --workspace .            # http://127.0.0.1:8765, no login, local use only
+```
+
+Upload the sheet and photos (several files or one `.zip`), read the row-numbered check, build,
+preview the draft (web catalogue and PDF), approve it with your name, and publish. It drives the
+same build, approval and publish functions as the CLI, on the same workspace folders, so the CLI and
+the web app can be mixed. The latest published build's catalogue is served at `/c/` (and
+`/c/catalogue.pdf`); dealer price lists are only in the build folders.
+
+Hosted mode (`catalogueai serve-cloud`, used by the container) reads `CATALOGUEAI_DATA` (workspace,
+default `/data`), `PORT` (default 8080) and `CATALOGUEAI_PASSWORD`. Without a password it refuses to
+listen on anything but localhost. With one, everything except `/c/` and `/healthz` needs the login
+(user `admin`, or `CATALOGUEAI_USER`) and form posts must come from the app's own page
+(`CATALOGUEAI_ALLOWED_ORIGINS` adds a custom domain). See [DEPLOY.md](DEPLOY.md).
 
 The web catalogue also accepts links that open with a filter already applied, for example
 `web/index.html?category=Storage&q=steel`.
@@ -99,7 +130,13 @@ Secrets come from environment variables only. See `.env.example`.
 | `CATALOGUEAI_BUSINESS_NAME` | `Sahara Kitchenware (Sample)` | Shown on every output |
 | `CATALOGUEAI_WHATSAPP_NUMBER` | `+91 90000 00001` (placeholder) | Used for `wa.me` links and QR codes |
 | `CATALOGUEAI_CONTACT_EMAIL` | `sales@example.com` | Contact line on the outputs |
-| `CATALOGUEAI_APPROVER` | unset | Approver name used when `--by` is not given |
+| `CATALOGUEAI_APPROVER` | unset | Approver name used when `--by` is not given (prefilled in the web app) |
+| `CATALOGUEAI_DATA` | `/data` | Workspace folder for `serve-cloud` |
+| `PORT` | `8080` | Port for `serve-cloud` |
+| `CATALOGUEAI_PASSWORD` | unset | Login password; required for any non-localhost address |
+| `CATALOGUEAI_USER` | `admin` | Login user name |
+| `CATALOGUEAI_ALLOWED_ORIGINS` | unset | Extra origins allowed to post forms (comma-separated), for a custom domain |
+| `CATALOGUEAI_ACCESS_LOG` | unset | Set to anything to print request logs |
 
 `.env` is not loaded automatically. Set the variables in your shell, for example
 `$env:CATALOGUEAI_WHATSAPP_NUMBER = "+91 90000 00042"`.
@@ -108,7 +145,9 @@ Secrets come from environment variables only. See `.env.example`.
 
 ```
 src/catalogueai/
-  cli.py            argparse CLI (sample / validate / build / approve / list / publish)
+  cli.py            argparse CLI (sample / template / validate / build / approve / list / publish /
+                    serve / serve-cloud)
+  webapp.py         stdlib web UI over publishing.py; login, Origin check, public /c/
   sample.py         invented sample sheet (openpyxl) + Pillow-drawn product photos
   loader.py         xlsx -> RawRow (keeps the Excel row number) -> Product
   validate.py       row-numbered validation issues + text report
@@ -120,9 +159,14 @@ src/catalogueai/
     web.py            static HTML; cards are rendered on the server side, plus embedded JSON data
     sharecards.py     wa.me URL builder + Pillow/qrcode PNG cards (URL also stored in PNG metadata)
     pricelists.py     per-tier xlsx (Arial, formula discount column) + PDF table
-  web_assets/       styles.css, app.js (search/filter; makes no network requests)
+  web_assets/       styles.css, app.js (search/filter; makes no network requests),
+                    factcheck.js (browser preview of factcheck.py, used by the demo page)
   publishing.py     build into drafts/, manifest + content hash, approve, publish, list
 ```
+
+Other folders: `demo/` (landing page with plans and prices; `python demo/build_demo.py` builds it
+from a fresh sample run), `deploy/` (Cloud Run script, Cloudflare proxy), `Dockerfile`,
+`.github/workflows/test.yml` (tests on every push).
 
 Build folder layout: `catalogue.pdf`, `web/`, `share-cards/`, `price-lists/`, `source/products.xlsx`,
 `validation-report.txt`, `copy-report.json`, `manifest.json`, and `approval.json` once approved.
@@ -140,6 +184,22 @@ All output is currently in English. Every Telugu, Hindi or Tamil string must be 
 [NATIVE_REVIEW.md](NATIVE_REVIEW.md) with the status "needs native-speaker review". There are
 **0 such strings** today.
 
+## Plans and prices (proposed, not on sale)
+
+The demo page shows proposed launch prices: Starter ₹999 (up to 25 products), Business ₹2,999 (up to
+100), Distributor ₹7,999 (up to 500), one-time, and Maintenance ₹999 a month for rebuilds. Payments
+are not switched on and plan limits are not enforced in the app yet.
+
+## Going live (not done)
+
+1. Hosting: prepared in [DEPLOY.md](DEPLOY.md) (Cloud Run + Cloud Storage, optional Cloudflare proxy).
+2. Seller accounts and login, one workspace per seller, upload size and rate limits per plan.
+3. A payment gateway for the plans.
+4. The seller's real business name, WhatsApp number and email in the environment variables above.
+5. Optional: an Anthropic API key for the LLM writer, billed separately from any Claude subscription.
+6. Terms of service and a privacy note (sellers upload their own photos and prices).
+
 ## Testing
 
-See [TESTING.md](TESTING.md). Run the tests with `.venv\Scripts\python -m pytest`.
+See [TESTING.md](TESTING.md). Run the tests with `.venv\Scripts\python -m pytest`
+(Linux/macOS: `.venv/bin/python -m pytest`).
