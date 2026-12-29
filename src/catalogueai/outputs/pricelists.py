@@ -44,11 +44,11 @@ def build_tier_xlsx(products, tier: str, out: Path, cfg: Config) -> Path:
     ws["A2"].font = arial(italic=True, size=9, color="555555")
     hr = 4
     headers = HEADERS + [f"{tier} price (Rs.)", "Discount vs MRP"]
-    thin = Side(style="thin", color="C9CED3")
+    thin = Side(style="thin", color="DCD9D0")
     for c, h in enumerate(headers, start=1):
         cell = ws.cell(hr, c, h)
         cell.font = arial(bold=True, color="FFFFFF")
-        cell.fill = PatternFill("solid", fgColor="1E2B3A")
+        cell.fill = PatternFill("solid", fgColor="9C4524")
         cell.alignment = Alignment(vertical="center", wrap_text=True)
     for i, p in enumerate(_sorted(products)):
         r = hr + 1 + i
@@ -84,14 +84,14 @@ def build_tier_pdf(products, tier: str, out: Path, cfg: Config) -> Path:
                      money(p.mrp), money(price), f"{disc:.1%}"])
     t = Table(data, repeatRows=1, colWidths=[28 * mm, 58 * mm, 34 * mm, 50 * mm, 16 * mm, 24 * mm, 30 * mm, 28 * mm], hAlign="LEFT")
     t.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1E2B3A")),
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#9C4524")),
         ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
         ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
         ("FONTSIZE", (0, 0), (-1, -1), 8.5),
         ("ALIGN", (4, 1), (-1, -1), "RIGHT"),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#EEF1F3")]),
-        ("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.HexColor("#C9CED3")),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F5F5F1")]),
+        ("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.HexColor("#DCD9D0")),
     ]))
     story = [Paragraph(f"{cfg.business_name}: {tier} dealer price list", styles["Title"]),
              Paragraph(f"Generated {date.today().isoformat()}. Enquiries: WhatsApp {cfg.whatsapp_number}, "
