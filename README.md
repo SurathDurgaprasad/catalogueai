@@ -6,7 +6,9 @@ photos into sales material:
 
 1. **PDF catalogue**: a cover page, one section per category, and product cards with photos.
 2. **Static web catalogue**: plain HTML, CSS and JS. You can search it and filter it by category,
-   it works offline from `file://`, and each product has a WhatsApp enquiry button.
+   it works offline from `file://`, and each product has a WhatsApp enquiry button. Buyers can also
+   add several products to an enquiry list and send them in one prefilled WhatsApp message. When
+   online it loads two Google Fonts (Gloock, Schibsted Grotesk); offline it falls back to system fonts.
 3. **WhatsApp QR share cards**: one 1080x1350 PNG per product with the photo, name, MRP and a QR
    code. The QR code links to a `wa.me` URL with a prefilled enquiry message.
 4. **Dealer price lists**: one per price tier, as both `.xlsx` (with a live discount formula) and PDF.
@@ -159,7 +161,7 @@ src/catalogueai/
     web.py            static HTML; cards are rendered on the server side, plus embedded JSON data
     sharecards.py     wa.me URL builder + Pillow/qrcode PNG cards (URL also stored in PNG metadata)
     pricelists.py     per-tier xlsx (Arial, formula discount column) + PDF table
-  web_assets/       styles.css, app.js (search/filter; makes no network requests),
+  web_assets/       styles.css, app.js (search/filter/enquiry list; makes no network requests),
                     factcheck.js (browser preview of factcheck.py, used by the demo page)
   publishing.py     build into drafts/, manifest + content hash, approve, publish, list
 ```
