@@ -87,3 +87,9 @@ demo and JS-mirror tests were added.
 - PDFs and PNG cards show prices as "Rs." because the built-in reportlab fonts have no rupee sign. The web catalogue shows ₹.
 - Fonts on the share cards depend on Windows fonts (Bahnschrift, Segoe UI) and fall back to Pillow's default font elsewhere.
 - Output is English only. NATIVE_REVIEW.md lists 0 strings.
+
+## Run on Linux with packages installed (2026-12-29)
+
+Node 24.24, Python 3.13, on a cloud machine with each project's listed packages installed.
+
+With `qrcode` installed: `PYTHONPATH=src python3 -m pytest -o addopts=""`: 70 passed.
