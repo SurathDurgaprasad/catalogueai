@@ -1,5 +1,8 @@
 import socket
 
+_REAL_CREATE = socket.create_connection
+_REAL_CONNECT = socket.socket.connect
+
 import pytest
 
 from catalogueai.sample import generate_sample
@@ -15,6 +18,25 @@ def no_network(monkeypatch):
     monkeypatch.setattr(socket, "create_connection", guard)
     monkeypatch.setattr(socket.socket, "connect", guard)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("USE_SERVER_KEY", raising=False)
+    monkeypatch.delenv("CATALOGUEAI_PUBLIC_DEMO", raising=False)
+
+
+@pytest.fixture
+def loopback_only(no_network, monkeypatch):
+    """Allow connections to a test server on 127.0.0.1 only; every other address stays blocked."""
+    def create(addr, *a, **k):
+        if addr[0] not in ("127.0.0.1", "localhost"):
+            raise RuntimeError("Network access attempted during tests")
+        return _REAL_CREATE(addr, *a, **k)
+
+    def connect(self, addr):
+        if isinstance(addr, tuple) and addr[0] not in ("127.0.0.1", "localhost"):
+            raise RuntimeError("Network access attempted during tests")
+        return _REAL_CONNECT(self, addr)
+
+    monkeypatch.setattr(socket, "create_connection", create)
+    monkeypatch.setattr(socket.socket, "connect", connect)
 
 
 @pytest.fixture
