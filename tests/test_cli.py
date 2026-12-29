@@ -50,3 +50,12 @@ def test_cli_build_refuses_invalid_sheet(tmp_path, capsys):
 def test_cli_approve_unknown_build(tmp_path, capsys):
     assert main(["approve", "missing", "--by", "A", "--workspace", str(tmp_path)]) == 2
     assert "not found" in capsys.readouterr().err
+
+
+def test_cli_template_writes_blank_workbook(tmp_path, capsys):
+    from openpyxl import load_workbook
+    out = tmp_path / "blank.xlsx"
+    assert main(["template", str(out)]) == 0
+    wb = load_workbook(out)
+    assert wb.sheetnames == ["Products", "How to fill"]
+    assert wb["Products"].max_row == 1 and wb["Products"]["A1"].value == "sku"

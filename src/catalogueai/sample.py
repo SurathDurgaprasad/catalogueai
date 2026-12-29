@@ -164,6 +164,13 @@ def generate_sample(dest: str | Path, with_errors: bool = False) -> tuple[Path, 
         rows[5][8] = rows[5][5] + 100              # row 7: bronze price above MRP
         rows[7][1] = None                          # row 9: blank name
 
+    xlsx = dest / "products.xlsx"
+    _write_workbook(rows, xlsx)
+    return xlsx, photos
+
+
+def _write_workbook(rows: list[list], path: Path) -> Path:
+    """Products sheet (header in row 1) plus a 'How to fill' guide sheet."""
     wb = Workbook()
     ws = wb.active
     ws.title = "Products"
@@ -197,6 +204,12 @@ def generate_sample(dest: str | Path, with_errors: bool = False) -> tuple[Path, 
         cell.alignment = Alignment(wrap_text=False)
     guide.column_dimensions["A"].width = 120
 
-    xlsx = dest / "products.xlsx"
-    wb.save(xlsx)
-    return xlsx, photos
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    wb.save(path)
+    return path
+
+
+def write_template(path: str | Path) -> Path:
+    """A blank input workbook: the header row and the 'How to fill' sheet, no products."""
+    return _write_workbook([], Path(path))

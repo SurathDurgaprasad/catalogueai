@@ -1,4 +1,4 @@
-"""Command line: catalogueai sample|validate|build|approve|list|publish."""
+"""Command line: catalogueai sample|template|validate|build|approve|list|publish|serve|serve-cloud."""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +10,7 @@ from .copywriter import TemplateCopyWriter, get_copy_writer
 from .loader import load_rows
 from .publishing import (ApprovalError, PublishRefused, ValidationFailed, approve, create_build,
                          list_builds, publish)
-from .sample import generate_sample
+from .sample import generate_sample, write_template
 from .validate import format_report, validate
 
 
@@ -21,6 +21,9 @@ def _parser() -> argparse.ArgumentParser:
     s = sub.add_parser("sample", help="write a made-up sample products.xlsx and photos/")
     s.add_argument("dest")
     s.add_argument("--with-errors", action="store_true", help="seed the sheet with validation problems")
+
+    t = sub.add_parser("template", help="write a blank input workbook (header row + 'How to fill' sheet)")
+    t.add_argument("path")
 
     v = sub.add_parser("validate", help="check the sheet and print a row-numbered report")
     v.add_argument("xlsx")
@@ -44,6 +47,14 @@ def _parser() -> argparse.ArgumentParser:
     pub = sub.add_parser("publish", help="copy an approved, unmodified build to published/")
     pub.add_argument("build_id", nargs="?")
     pub.add_argument("--workspace", default=".")
+
+    sv = sub.add_parser("serve", help="local web UI on 127.0.0.1 (upload, build, approve, publish)")
+    sv.add_argument("--workspace", default=".")
+    sv.add_argument("--port", type=int, default=8765)
+    sv.add_argument("--host", default="127.0.0.1",
+                    help="any address other than localhost needs CATALOGUEAI_PASSWORD")
+
+    sub.add_parser("serve-cloud", help="hosted mode: CATALOGUEAI_DATA, PORT and CATALOGUEAI_PASSWORD from the environment")
     return p
 
 
@@ -53,6 +64,17 @@ def main(argv: list[str] | None = None) -> int:
         if args.cmd == "sample":
             xlsx, photos = generate_sample(args.dest, with_errors=args.with_errors)
             print(f"Wrote {xlsx} and {photos}")
+            return 0
+        if args.cmd == "template":
+            print(f"Wrote {write_template(args.path)}")
+            return 0
+        if args.cmd == "serve":
+            from .webapp import serve
+            serve(args.workspace, args.port, args.host)
+            return 0
+        if args.cmd == "serve-cloud":
+            from .webapp import serve_from_env
+            serve_from_env()
             return 0
         if args.cmd == "validate":
             issues = validate(load_rows(args.xlsx), args.photos)
