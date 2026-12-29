@@ -1,7 +1,7 @@
 # Builds the static demo page (demo/build_demo.py) and publishes it to GitHub Pages.
 # The deploy job is skipped while the repository is private.
 # Optional: set the repository variable CATALOGUEAI_API_BASE (for example
-# https://your-user-catalogueai.hf.space) to turn on "Write with Claude" on the page.
+# https://catalogueai.onrender.com) to turn on "Write with Claude" on the page.
 name: pages
 
 on:

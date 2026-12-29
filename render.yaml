@@ -1,0 +1,18 @@
+# Render Blueprint: the CatalogueAI web app as a free Render web service (Docker, no card needed).
+# Render > New > Blueprint > pick this repository > Apply. It builds ./Dockerfile and runs the
+# public demo: no login, a private temporary workspace per visitor, visitors bring their own
+# Claude key. No secrets here, and the server never uses a key of its own (USE_SERVER_KEY=0).
+services:
+  - type: web
+    name: catalogueai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: CATALOGUEAI_PUBLIC_DEMO
+        value: "1"
+      - key: USE_SERVER_KEY
+        value: "0"

@@ -38,7 +38,7 @@ All sample data is invented: "Sahara Kitchenware (Sample)", its products, the ph
 - Approve-before-publish with tamper detection (any edit after approval cancels it).
 - Dealer price lists stay private; only the buyer catalogue and its PDF are public.
 - Optional AI descriptions with your own Claude key; no key, no AI, no cost.
-- A static demo page for GitHub Pages and a Docker image for a free Hugging Face Space.
+- A static demo page for GitHub Pages and a Docker image with a `render.yaml` for a free Render web service.
 
 ## Bring your own Claude key
 
@@ -145,7 +145,7 @@ The web catalogue also accepts links with a filter applied, for example
 
 It needs `pdftoppm` (poppler-utils) for the PDF page pictures. Open `demo/index.html` in a browser.
 `demo/config.js` sets `apiBase`: empty means template mode only (the page calls no server); set it
-to a CatalogueAI server, such as your Hugging Face Space, to turn on "Write with Claude".
+to a CatalogueAI server, such as your free Render service, to turn on "Write with Claude".
 
 ## Run the tests
 
@@ -161,13 +161,35 @@ Python and are skipped without them: the JavaScript checks need `node`, the demo
 
 - **Demo page on GitHub Pages:** `.github/workflows/pages.yml` builds the demo page and publishes it
   on every push to `main` once the repository is public and Pages is set to "GitHub Actions".
-- **Web app on a Hugging Face Space** (free CPU basic, Docker): run the `deploy-hf-space` workflow
-  by hand after adding the `HF_TOKEN` secret and the `HF_SPACE` variable. The Space runs in public
-  demo mode: no login, a private workspace per visitor that is deleted after 2 hours, visitors'
-  own Claude keys only.
+- **Web app on Render** (free web service, Docker, no card): see "Deploy the backend free on Render"
+  below. It runs in public demo mode: no login, a private workspace per visitor that is deleted
+  after 2 hours, visitors' own Claude keys only.
 - **Your own computer or server:** `docker build -t catalogueai . && docker run -p 7860:7860 -e CATALOGUEAI_PASSWORD=choose-one catalogueai`.
 
 Step by step, with every setting: [DEPLOY.md](DEPLOY.md).
+
+## Deploy the backend free on Render
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/SurathDurgaprasad/catalogueai)
+
+`render.yaml` describes one free Docker web service (health check `/healthz`, public demo mode,
+`USE_SERVER_KEY=0`, no secrets).
+
+1. Sign up at render.com with your GitHub account. No card is needed.
+2. Press the button above, or in the Render dashboard choose New > Blueprint.
+3. Pick this repository and press Apply. Render builds the `Dockerfile` and redeploys on every push
+   to `main`.
+4. Check `https://catalogueai.onrender.com/healthz` (the exact address is on the service page) says `ok`.
+5. Point the GitHub Pages front end at it: in this repository, Settings > Secrets and variables >
+   Actions > Variables, add `CATALOGUEAI_API_BASE` = your service's address (for example
+   `https://catalogueai.onrender.com`), then run the `pages` workflow again from the Actions tab.
+   (Or set `apiBase` in `demo/config.js` for a page you build yourself.)
+
+Free-tier limits: 750 free instance hours a month per Render workspace, shared by all free services
+(a sleeping service uses none); the service sleeps after 15 minutes with no traffic and takes about a
+minute to wake; no files are kept across restarts, redeploys or sleep; 512 MB of memory and 0.1 CPU.
+Without a payment method on the account, Render suspends free services when the hours run out
+instead of charging. **Don't add a payment method if you want it to stay free.**
 
 ## Settings (environment variables)
 
@@ -209,9 +231,9 @@ src/catalogueai/
   outputs/          pdf_catalogue.py, web.py, sharecards.py, pricelists.py
   web_assets/       styles.css and app.js (buyer catalogue), factcheck.js (browser mirror), byok.js (your key)
 demo/               landing_template.html, build_demo.py, config.js
-hf-space/           README.md with the Hugging Face Space settings
 tests/              pytest suite (no network)
-.github/workflows/  test.yml, pages.yml, deploy-hf-space.yml
+.github/workflows/  test.yml, pages.yml
+render.yaml         Render Blueprint: the free web service for the web app
 ```
 
 ## Contributing

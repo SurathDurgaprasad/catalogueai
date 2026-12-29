@@ -1,5 +1,5 @@
 # CatalogueAI web app (upload, check, build, approve, publish).
-# Runs as is on a free Hugging Face Space (Docker SDK, CPU basic) or on any Docker host.
+# Runs as is on a free Render web service (see render.yaml) or on any Docker host.
 # No secrets in this file. At run time set either CATALOGUEAI_PASSWORD (a private app with a
 # login) or CATALOGUEAI_PUBLIC_DEMO=1 (a public demo with a private, temporary workspace per
 # visitor). Visitors bring their own Claude key; see README.md.
@@ -16,10 +16,11 @@ COPY src ./src
 ARG EXTRAS=llm
 RUN pip install --no-cache-dir ".${EXTRAS:+[$EXTRAS]}"
 
-# Hugging Face Spaces run containers as uid 1000.
+# Runs as a non-root user (uid 1000).
 RUN useradd --uid 1000 --create-home user && mkdir -p /data && chown user /data
 USER user
 
+# Listens on $PORT (Render sets it, usually 10000), or 7860 when PORT is not set.
 EXPOSE 7860
 HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request,os;urllib.request.urlopen('http://127.0.0.1:' + (os.environ.get('PORT') or '7860') + '/healthz')"
 CMD ["sh", "-c", "exec env PORT=\"${PORT:-7860}\" catalogueai serve-cloud"]
