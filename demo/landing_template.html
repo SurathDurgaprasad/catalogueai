@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CatalogueAI demo</title>
-<meta name="claude:search" content="A product demo page for CatalogueAI, a tool that turns product photos and an Excel price list into a PDF catalogue, an online catalogue page and WhatsApp product cards. Visitors see sample outputs for a fictional home goods seller, try a facts check that flags invented claims before approval, and compare pricing plans. Bright blue landing page with stacked catalogue pages.">
+<title>catalogueai demo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -82,51 +81,51 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 </style>
 </head>
 <body>
-<nav><div class="in"><b>CatalogueAI</b><a href="#how">How it works</a><a href="#sample">Sample</a><a href="#check">Facts check</a><a href="#pricing">Pricing</a></div></nav>
+<nav><div class="in"><b>catalogueai</b><a href="#how">How it works</a><a href="#sample">Sample</a><a href="#check">Facts check</a><a href="#pricing">Pricing</a></div></nav>
 
 <section class="hero band"><div class="in">
   <div>
     <h1>Turn product photos and a price list into a catalogue that's ready to share</h1>
-    <p>Upload your Excel price list and photos. CatalogueAI builds a print-ready PDF catalogue, an online catalogue page with an enquiry form, and a WhatsApp card for every product. Descriptions come only from your own facts, and nothing goes out until you approve it.</p>
+    <p>Upload your Excel product sheet and photos. catalogueai checks every row, then builds a print-ready PDF catalogue, a searchable online catalogue with WhatsApp enquiry buttons, a WhatsApp QR card for every product and a price list for each dealer tier. Descriptions come only from your own facts, and nothing goes out until you approve it.</p>
     <div class="btns"><a class="btn hot" href="catalogue/index.html">Open the sample catalogue</a><a class="btn" href="#pricing">See pricing</a></div>
   </div>
   <div class="stack" aria-label="Sample outputs: PDF cover, PDF product page and a WhatsApp card">
     <img class="a" src="assets/pdf-1.jpg" alt="PDF catalogue cover for the sample business">
-    <img class="b" src="assets/pdf-3.jpg" alt="PDF catalogue product page">
-    <img class="c" src="assets/card-KD-101.jpg" alt="WhatsApp product card for a stoneware mug pair">
+    <img class="b" src="assets/pdf-2.jpg" alt="PDF catalogue product page">
+    <img class="c" src="assets/card-kw-kad-001.jpg" alt="WhatsApp QR card for a deep kadai">
   </div>
 </div></section>
 
 <section class="band after" id="how"><div class="in">
   <h2>Four steps from spreadsheet to sales kit</h2>
-  <p class="lead">Small manufacturers, wholesalers and shops change prices and stock often. CatalogueAI rebuilds every output from the same sheet, so one edit updates the PDF, the page and the cards together.</p>
+  <p class="lead">Small manufacturers, wholesalers and shops change prices often. catalogueai rebuilds every output from the same sheet, so one edit updates the PDF, the page, the cards and the price lists together.</p>
   <div class="steps">
-    <div class="step"><span class="n">1</span><h3>Upload</h3><p>Your Excel price list, product photos and logo. A template shows which columns to fill.</p></div>
-    <div class="step"><span class="n">2</span><h3>Drafts from your facts</h3><p>Each product gets a short description and three highlights, taken from your own words. The rest goes in a spec table.</p></div>
-    <div class="step"><span class="n">3</span><h3>You approve</h3><p>Edit any line. A facts check flags numbers or claims your sheet doesn't support. Changed prices send a product back to draft.</p></div>
-    <div class="step"><span class="n">4</span><h3>Publish</h3><p>PDF catalogue, catalogue page, WhatsApp cards, QR code, enquiry form and a price list for each dealer.</p></div>
+    <div class="step"><span class="n">1</span><h3>Upload</h3><p>Your Excel product sheet and photos. A template shows which columns to fill, and every problem is reported with its Excel row number.</p></div>
+    <div class="step"><span class="n">2</span><h3>Drafts from your facts</h3><p>Each product gets a short description written only from its own row. Any number, material, claim or superlative that is not in the row is rejected.</p></div>
+    <div class="step"><span class="n">3</span><h3>You approve</h3><p>Preview the whole build and approve it by name. Any change to the files after approval cancels the approval.</p></div>
+    <div class="step"><span class="n">4</span><h3>Publish</h3><p>PDF catalogue, catalogue page with WhatsApp enquiry, WhatsApp QR cards and a price list for each dealer tier.</p></div>
   </div>
 </div></section>
 
 <section class="band" id="sample" style="padding-top:0"><div class="in">
   <h2>What the sample run produced</h2>
-  <p class="lead">One workbook with 12 products and 2 dealers, built in about 3 seconds. Open the <a href="catalogue/index.html">online catalogue</a> to search, filter and build an enquiry.</p>
+  <p class="lead">One sheet with 12 products and 3 dealer tiers. Open the <a href="catalogue/index.html">online catalogue</a> to search, filter and enquire on WhatsApp.</p>
   <div class="outs">
-    <figure class="pdf"><img src="assets/pdf-1.jpg" alt="Catalogue cover" loading="lazy"><figcaption>PDF cover with ranges</figcaption></figure>
-    <figure class="pdf"><img src="assets/pdf-2.jpg" alt="Product page" loading="lazy"><figcaption>Product pages, four per sheet</figcaption></figure>
-    <figure class="pdf"><img src="assets/pdf-6.jpg" alt="Price list" loading="lazy"><figcaption>Price list with MRP</figcaption></figure>
-    <figure class="pdf"><img src="assets/pdf-7.jpg" alt="Contact page with QR codes" loading="lazy"><figcaption>Contact page with catalogue and WhatsApp QR codes</figcaption></figure>
-    <figure class="cardx"><img src="assets/card-KD-101.jpg" alt="WhatsApp card, mug pair" loading="lazy"><figcaption>WhatsApp card with enquiry QR</figcaption></figure>
-    <figure class="cardx"><img src="assets/card-LT-201.jpg" alt="WhatsApp card, brass lamp" loading="lazy"><figcaption>MRP and saving shown when given</figcaption></figure>
-    <figure class="cardx"><img src="assets/card-TX-302.jpg" alt="WhatsApp card, cushion covers" loading="lazy"><figcaption>Sets priced per set</figcaption></figure>
-    <figure class="cardx"><img src="assets/card-GD-401.jpg" alt="WhatsApp card, terracotta planter" loading="lazy"><figcaption>Stock label from the sheet</figcaption></figure>
+    <figure class="pdf"><img src="assets/pdf-1.jpg" alt="Catalogue cover" loading="lazy"><figcaption>PDF cover</figcaption></figure>
+    <figure class="pdf"><img src="assets/pdf-2.jpg" alt="Cookware section" loading="lazy"><figcaption>One section per category</figcaption></figure>
+    <figure class="pdf"><img src="assets/pdf-4.jpg" alt="Storage section" loading="lazy"><figcaption>Photo cards with size, material and MRP</figcaption></figure>
+    <figure class="pdf"><img src="assets/pdf-6.jpg" alt="Tools section" loading="lazy"><figcaption>Every product in the sheet</figcaption></figure>
+    <figure class="cardx"><img src="assets/card-kw-kad-001.jpg" alt="WhatsApp card, deep kadai" loading="lazy"><figcaption>WhatsApp card with enquiry QR</figcaption></figure>
+    <figure class="cardx"><img src="assets/card-kw-taw-002.jpg" alt="WhatsApp card, dosa tawa" loading="lazy"><figcaption>MRP and minimum order from the sheet</figcaption></figure>
+    <figure class="cardx"><img src="assets/card-kw-sto-008.jpg" alt="WhatsApp card, copper water bottle" loading="lazy"><figcaption>One 1080x1350 card per product</figcaption></figure>
+    <figure class="cardx"><img src="assets/card-kw-srv-011.jpg" alt="WhatsApp card, brass tumbler set" loading="lazy"><figcaption>QR opens a prefilled WhatsApp enquiry</figcaption></figure>
   </div>
-  <p class="note">Sample content: Maruvam Home Goods is a made-up business. Its products, prices, phone number and address are invented, and the product pictures are drawn by the generator.</p>
+  <p class="note">Sample content: Sahara Kitchenware (Sample) is a made-up business. Its products, prices and phone numbers are invented, and the product pictures are drawn by the generator.</p>
 </div></section>
 
 <section class="band try" id="check"><div class="in">
   <h2>Try the facts check before approval</h2>
-  <p class="lead">Pick a product and edit its description. Add a claim the spreadsheet doesn't support, like "5 year warranty" or "award winning", and the check flags it before you can approve.</p>
+  <p class="lead">Pick a product and edit its description. Add a claim the sheet doesn't support, like "5 year warranty", "dishwasher safe" or "best", and the check flags it before you can approve. This is the same rule set every build runs.</p>
   <div class="tryg">
     <div class="panel">
       <div class="picks" id="picks"></div>
@@ -146,53 +145,41 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   <h2>Pricing</h2>
   <p class="lead">One-time builds by catalogue size, plus an optional monthly plan for price and stock updates.</p>
   <div class="plans">
-    <div class="plan"><h3>Starter</h3><div class="p">₹999</div><p>Up to 25 products</p><ul><li>PDF catalogue</li><li>Online catalogue page with enquiry form</li><li>WhatsApp card per product</li><li>QR code</li></ul></div>
-    <div class="plan pick"><span class="tag">Most shops</span><h3>Business</h3><div class="p">₹2,999</div><p>Up to 100 products</p><ul><li>Everything in Starter</li><li>A price list for each dealer</li></ul></div>
+    <div class="plan"><h3>Starter</h3><div class="p">₹999</div><p>Up to 25 products</p><ul><li>PDF catalogue</li><li>Online catalogue page with enquiry form</li><li>WhatsApp card per product</li><li>WhatsApp QR cards</li></ul></div>
+    <div class="plan pick"><span class="tag">Most shops</span><h3>Business</h3><div class="p">₹2,999</div><p>Up to 100 products</p><ul><li>Everything in Starter</li><li>A price list for each dealer tier</li></ul></div>
     <div class="plan"><h3>Distributor</h3><div class="p">₹7,999</div><p>Up to 500 products</p><ul><li>Everything in Business</li><li>Room for a full wholesale range</li></ul></div>
-    <div class="plan"><h3>Maintenance</h3><div class="p">₹999<small> a month</small></div><p>For any catalogue size</p><ul><li>Rebuild after price or stock changes</li><li>Same catalogue link, so printed QR codes keep working</li><li>Cards for new products</li></ul></div>
+    <div class="plan"><h3>Maintenance</h3><div class="p">₹999<small> a month</small></div><p>For any catalogue size</p><ul><li>Rebuild after price or stock changes</li><li>Same catalogue link after every rebuild</li><li>Cards for new products</li></ul></div>
   </div>
   <p class="note">Proposed launch prices. Payments aren't switched on in this demo, so the plans can't be bought yet.</p>
 </div></section>
 
 <section class="band live"><div class="in">
-  <div><h2>Ready for a real shop's catalogue</h2><p>The generator, the approval step and the local web app work today. Going live needs hosting, a payment gateway and a login for sellers.</p></div>
+  <div><h2>Ready for a real shop's catalogue</h2><p>The generator, the approval step and the web app work today. Going live needs hosting, a payment gateway and a login for each seller.</p></div>
   <a class="btn hot" href="catalogue/index.html">Browse the sample</a>
 </div></section>
-<footer>CatalogueAI demo build, December 2026. Sample business and all its details are fictional.</footer>
+<footer>catalogueai demo build. The sample business and all its details are fictional.</footer>
 
+<script>{{FACTCHECK_JS}}</script>
 <script>
 {
-const F = {{FACTS}};
-const GLUE = new Set(`a an and the in of for with to by from on at as is are it its this that these your you our we made make makes crafted finished sold set sets piece pieces each per size sized colour color material materials care features feature price mrp save offer available order orders minimum stock ships ship enquire enquiry whatsapp call now today new one two three four five six seven eight nine ten code also`.split(/\s+/));
-const LABELS = {material:'Material',colour:'Colour',dimensions:'Size',pack:'Sold as',price:'Price',mrp:'MRP',stock:'Stock',features:'Features'};
+const F = {{DATA}};
+const VOCAB = {{VOCAB}};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
 let cur = 0, approved = {};
-const nums = t => new Set((t.match(/\d[\d,]*(?:\.\d+)?/g) || []).map(n => n.replace(/,/g, '')));
-const words = t => new Set(t.toLowerCase().match(/[a-z][a-z'-]+/g) || []);
-const factText = p => [JSON.stringify(p.facts), inr(p.facts.price), p.facts.mrp ? inr(p.facts.mrp) : ''].join(' ').toLowerCase();
-const check = (p, text) => {
-  const ft = factText(p), fn = nums(ft), fw = words(ft), out = [];
-  for (const n of nums(text)) if (!fn.has(n)) out.push(`The number ${n} isn't in the spreadsheet.`);
-  for (const w of words(text)) if (w.length > 3 && !fw.has(w) && !GLUE.has(w)) out.push(`"${w}" isn't in the spreadsheet. Is it true?`);
-  return out;
-};
-const draftText = p => [p.summary, ...p.highlights.map(h => '- ' + h)].join('\n');
 const pick = i => {
-  cur = i; const p = F[i], f = p.facts;
+  cur = i; const p = F[i];
   $('picks').innerHTML = F.map((x, j) => `<button type="button" data-i="${j}" class="${j === i ? 'on' : ''}">${esc(x.name)}</button>`).join('');
   $('pimg').src = p.img; $('pimg').alt = p.name;
   $('pname').textContent = p.name;
-  $('psku').textContent = `Code ${p.sku} · ${inr(f.price)} ${f.unit || ''}`;
-  $('facts').innerHTML = Object.entries(LABELS).filter(([k]) => f[k] && (k !== 'features' || f[k].length)).map(([k, l]) =>
-    `<dt>${esc(l)}</dt><dd>${esc(k === 'features' ? f[k].join('; ') : k === 'price' || k === 'mrp' ? inr(f[k]) : f[k])}</dd>`).join('');
-  $('draft').value = draftText(p);
+  $('psku').textContent = `SKU ${p.sku}`;
+  $('facts').innerHTML = p.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  $('draft').value = p.draft;
   run();
 };
 const run = () => {
-  const p = F[cur], probs = check(p, $('draft').value);
-  $('flags').innerHTML = probs.length ? probs.map(x => `<div class="flag">${esc(x)}</div>`).join('') : '<div class="ok">Every number and claim matches the spreadsheet.</div>';
+  const p = F[cur], probs = CatalogueFactCheck.checkCopy($('draft').value, p.sku, p.source, VOCAB);
+  $('flags').innerHTML = probs.length ? probs.map(x => `<div class="flag">${esc(x.message)}</div>`).join('') : '<div class="ok">Every number and claim matches the sheet row.</div>';
   $('approve').disabled = probs.length > 0;
   $('approve').textContent = probs.length ? 'Fix the flags to approve' : 'Approve';
   $('status').textContent = approved[p.sku] === $('draft').value ? 'Approved' : 'Draft';
@@ -200,10 +187,9 @@ const run = () => {
 $('picks').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) pick(+b.dataset.i); });
 $('draft').addEventListener('input', run);
 $('approve').addEventListener('click', () => { approved[F[cur].sku] = $('draft').value; run(); });
-$('reset').addEventListener('click', () => { $('draft').value = draftText(F[cur]); run(); });
+$('reset').addEventListener('click', () => { $('draft').value = F[cur].draft; run(); });
 pick(0);
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

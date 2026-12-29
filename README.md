@@ -1,115 +1,205 @@
-# CatalogueAI (MVP)
+# catalogueai
 
-Turns a seller's Excel price list, product photos and logo into:
+catalogueai is a Python tool for a small manufacturer or distributor, with a command line and a
+small web app (local, or hosted with a password). It turns a product Excel sheet and a folder of
+photos into sales material:
 
-- a print-ready A4 **PDF catalogue** (cover, one section per range, price list, contact page with QR codes)
-- an **online catalogue page** (static HTML: search, range filter, sort, product details, enquiry list)
-- a 1080x1080 **WhatsApp card** per product, with a QR code that opens a pre-filled WhatsApp enquiry
-- a **QR code** for the catalogue link
-- a **price list PDF for each dealer** (from the optional "Dealer prices" sheet)
-- `whatsapp-messages.txt`: ready-to-paste WhatsApp text for every product
-- `manifest.json`: what was published, what was held back, and who approved it
+1. **PDF catalogue**: a cover page, one section per category, and product cards with photos.
+2. **Static web catalogue**: plain HTML, CSS and JS. You can search it and filter it by category,
+   it works offline from `file://`, and each product has a WhatsApp enquiry button.
+3. **WhatsApp QR share cards**: one 1080x1350 PNG per product with the photo, name, MRP and a QR
+   code. The QR code links to a `wa.me` URL with a prefilled enquiry message.
+4. **Dealer price lists**: one per price tier, as both `.xlsx` (with a live discount formula) and PDF.
 
-Descriptions are written **only from the facts in the spreadsheet**, and **nothing is published until a person approves it**.
+All sample data is invented. The example company "Sahara Kitchenware (Sample)", its products,
+the phone numbers (`+91 90000 000XX`) and the `example.com` emails are not real.
 
-## Quick start
+## The rules it enforces
+
+- **Validation before anything is built.** The tool reports missing photos, duplicate SKUs, a
+  dealer price above MRP, blank required fields and non-numeric prices. Every problem is shown
+  with its Excel row number.
+- **FACTS ONLY copy.** Product copy comes from a deterministic template writer by default. An
+  optional LLM writer is used when `ANTHROPIC_API_KEY` is set. All copy goes through a fact
+  checker, which rejects any number, material, claim (for example "dishwasher safe", "ISO
+  certified" or "warranty") or superlative (for example "best", "premium" or "most durable")
+  that is not in that product's own row. Rejected LLM copy is replaced with template copy, and
+  `copy-report.json` records the rejection.
+- **Approve before publish.** Builds go to `drafts/<build-id>/` with a `manifest.json` that holds
+  the file hashes and a content hash. `catalogueai approve` records who approved the build and
+  when. `catalogueai publish` refuses unless the build is approved and its content hash still
+  matches. Any edit, added file or deleted file after approval invalidates the approval.
+  "Publish" only copies the build to a local `published/` folder. Nothing is uploaded.
+
+## Setup (Windows 11, Python 3.14)
+
+```powershell
+cd catalogueai
+py -3.14 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m pip install -e .
+copy .env.example .env   # optional; edit values. Never commit .env
+```
+
+Linux / macOS:
 
 ```bash
-python3 -m pip install -r requirements.txt
-python3 sample/make_sample.py sample                  # fictional sample business + drawn product images
-python3 -m catalogueai draft   --xlsx sample/sample-products.xlsx --images sample/images --out work
-python3 -m catalogueai review  --out work             # read drafts and any warnings
-python3 -m catalogueai approve --out work --all --by "Your name"
-python3 -m catalogueai publish --xlsx sample/sample-products.xlsx --images sample/images --out work
-# outputs are in work/publish/
+cd catalogueai
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install -e .
+cp .env.example .env     # optional; edit values. Never commit .env
 ```
 
-Local web app (upload, edit, approve, publish, download), bound to 127.0.0.1:
+Everything is installed into `.venv`. Nothing is installed globally. On Linux/macOS use
+`.venv/bin/catalogueai` wherever the examples below say `.venv\Scripts\catalogueai`, and `/` for `\`.
 
-```bash
-python3 -m catalogueai serve --xlsx work/input.xlsx --images work/images --out work --port 8765
+## Usage
+
+```powershell
+$C = ".venv\Scripts\catalogueai"   # or: .venv\Scripts\python -m catalogueai
+
+& $C sample input                                    # sample products.xlsx + drawn photos
+& $C template my-products.xlsx                       # blank sheet with the header row and a "How to fill" sheet
+& $C sample bad --with-errors                        # sample sheet seeded with problems
+& $C validate input\products.xlsx --photos input\photos       # exit code 1 if problems
+& $C build input\products.xlsx --photos input\photos --workspace .   # -> drafts\<build-id>
+& $C list --workspace .
+& $C approve <build-id> --by "Meera Test" --workspace .
+& $C publish [<build-id>] --workspace .              # default: the latest build
 ```
 
-Blank input workbook: `python3 -m catalogueai template my-products.xlsx` (also at `sample/blank-template.xlsx`).
+Exit codes: `0` means success, `1` means validation problems, and `2` means a refusal (not
+approved, edited after approval, unknown build).
 
-Tests: `python3 -m pytest -q tests` (16 tests, including hosted-mode login and CSRF checks; Excel parsing and errors, the facts guard, AI fallback,
-the approval gate, approval reset on changed facts, guarded human edits, and the web app's
-upload → approve → publish flow including zip path-traversal and path-escape checks).
-
-## Workbook format
-
-| Sheet | Contents |
-|---|---|
-| Business | Field / Value rows: Business name (required), Tagline, Phone, WhatsApp number, Email, Address, Catalogue URL, Currency, Brand colour (#hex), Logo file |
-| Products | SKU, Product name, Category, Price (required); MRP, Sold as, Price unit, Material, Colour, Dimensions, Weight, Features (best first, one per line), Care, Minimum order, Stock, Image file |
-| Dealer prices | Optional: Dealer, SKU, Price |
-
-The loader reports row-level errors (missing SKU or price, non-numeric price, duplicate SKU) and
-warnings (missing image file, MRP below price, unknown stock value). Missing images get a branded placeholder.
-
-## How copy stays truthful
+Example validation report:
 
 ```
-Excel facts ──► writer ──► facts guard ──► draft ──► human approval ──► publish
-                (template     (numbers and     (approvals.json,
-                 or Claude)    unknown words)   reset if facts change)
+Validation report: 4 problem(s) found
+
+Row 3 [KW-TAW-002]  missing_photo  photo: Photo 'kw-taw-002-missing.png' not found in photos/
+Row 5 [KW-FRY-003]  duplicate_sku  sku: SKU 'KW-FRY-003' duplicates row 4
+Row 7 [KW-STO-006]  price_above_mrp  dealer_price_bronze: Dealer price 1099 in 'dealer_price_bronze' is above MRP 999
+Row 9 [KW-STO-008]  blank_required  name: Required field 'name' is blank
 ```
 
-- **TemplateWriter** (default) only rearranges the seller's own words: a summary from material, colour,
-  pack and size, the first three features as highlights (best first, per the product-copy playbook), and
-  everything else in a spec table. It cannot invent a fact.
-- **ClaudeWriter** (optional, `draft --ai`) polishes wording through the Claude Messages API. Set
-  `ANTHROPIC_API_KEY` and `CATALOGUEAI_MODEL`. Its output goes through the guard; if it adds a number or
-  an unknown product word, the copy is rejected and the template copy is kept, with the reason recorded.
-- **The guard** (`check_against_facts`) flags any number not in the facts and any word longer than three
-  letters that is not in the facts or a small list of connecting words. It is a deliberately strict
-  heuristic: it catches "5 year warranty" or "award winning", but it cannot judge meaning, so a person
-  still approves every product.
-- **Approvals** are stored per SKU with a hash of that product's facts. If any fact changes (price, stock,
-  features...), the product goes back to draft and is left out of the next publish until re-approved.
-  Edited copy is re-checked; approving copy with warnings needs an explicit "approve anyway".
+### Web app
 
-## Layout
-
-```
-catalogueai/
-  model.py          data types, fact hash
-  excel_io.py       workbook reader with validation, template writer
-  copywriter.py     TemplateWriter, ClaudeWriter, facts guard, INR formatting (₹1,24,999)
-  approval.py       draft/approved/rejected store
-  pdf_catalogue.py  ReportLab catalogue and dealer price lists (DejaVu Sans for the ₹ sign)
-  cards.py          Pillow WhatsApp cards
-  site.py + site_template.html   static catalogue page
-  pipeline.py       draft and publish steps
-  webapp.py         stdlib web UI (no login: local use only)
-  cli.py            command line
-sample/             fictional business generator, drawn product images, sample workbook
-sample-output/      the published sample run (PDF, cards, dealer price lists, page, texts)
-demo/               demo landing page + build script (the private demo page was made from this)
-tests/
+```powershell
+& $C serve --workspace .            # http://127.0.0.1:8765, no login, local use only
 ```
 
-## Known limits of this MVP
+Upload the sheet and photos (several files or one `.zip`), read the row-numbered check, build,
+preview the draft (web catalogue and PDF), approve it with your name, and publish. It drives the
+same build, approval and publish functions as the CLI, on the same workspace folders, so the CLI and
+the web app can be mixed. The latest published build's catalogue is served at `/c/` (and
+`/c/catalogue.pdf`); dealer price lists are only in the build folders.
 
-- Locally the web app has no login and binds to localhost; hosted, it uses one shared password. It is a single-seller tool.
-- The catalogue page's enquiry form prepares a WhatsApp message or email text for the buyer to send;
-  it stores and sends nothing itself.
-- One PDF design and one page design; brand colour and logo come from the workbook.
-- English only. Product names in other scripts need a font with those glyphs (DejaVu covers Latin and ₹).
-- The guard is word- and number-based; it is a safety net, not a substitute for review.
+Hosted mode (`catalogueai serve-cloud`, used by the container) reads `CATALOGUEAI_DATA` (workspace,
+default `/data`), `PORT` (default 8080) and `CATALOGUEAI_PASSWORD`. Without a password it refuses to
+listen on anything but localhost. With one, everything except `/c/` and `/healthz` needs the login
+(user `admin`, or `CATALOGUEAI_USER`) and form posts must come from the app's own page
+(`CATALOGUEAI_ALLOWED_ORIGINS` adds a custom domain). See [DEPLOY.md](DEPLOY.md).
 
-## Hosting
+The web catalogue also accepts links that open with a filter already applied, for example
+`web/index.html?category=Storage&q=steel`.
 
-Prepared, not deployed: see **DEPLOY.md** (Google Cloud Run in Mumbai, data in a Cloud Storage bucket,
-optional Cloudflare proxy for your own domain). Container: `Dockerfile`, entry point
-`python -m catalogueai serve-cloud`. Hosted mode needs `CATALOGUEAI_PASSWORD`; the public catalogue is at `/c/`.
+### Sheet format (`Products` sheet, header in row 1)
+
+| Column | Required | Notes |
+|---|---|---|
+| `sku` | yes | must be unique (case-insensitive) |
+| `name`, `category`, `size`, `material` | yes | text |
+| `mrp` | yes | number |
+| `dealer_price_<tier>` | yes | one column per tier (for example `dealer_price_gold`); each must be <= MRP |
+| `moq` | yes | whole number >= 1 |
+| `photo` | yes | file name inside the photos folder |
+| `facts` | no | semicolon-separated facts; the copy may only restate these and the fields above |
+
+The generated sample workbook also has a "How to fill" sheet with an example row.
+
+## Environment variables
+
+Secrets come from environment variables only. See `.env.example`.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | unset | Turns on the optional LLM copy writer. Without it, the template writer is used. |
+| `CATALOGUEAI_MODEL` | `claude-opus-5-5` | Model used by the LLM writer |
+| `CATALOGUEAI_COPY_MODE` | `auto` | Set to `template` to force the deterministic writer even when a key is set |
+| `CATALOGUEAI_BUSINESS_NAME` | `Sahara Kitchenware (Sample)` | Shown on every output |
+| `CATALOGUEAI_WHATSAPP_NUMBER` | `+91 90000 00001` (placeholder) | Used for `wa.me` links and QR codes |
+| `CATALOGUEAI_CONTACT_EMAIL` | `sales@example.com` | Contact line on the outputs |
+| `CATALOGUEAI_APPROVER` | unset | Approver name used when `--by` is not given (prefilled in the web app) |
+| `CATALOGUEAI_DATA` | `/data` | Workspace folder for `serve-cloud` |
+| `PORT` | `8080` | Port for `serve-cloud` |
+| `CATALOGUEAI_PASSWORD` | unset | Login password; required for any non-localhost address |
+| `CATALOGUEAI_USER` | `admin` | Login user name |
+| `CATALOGUEAI_ALLOWED_ORIGINS` | unset | Extra origins allowed to post forms (comma-separated), for a custom domain |
+| `CATALOGUEAI_ACCESS_LOG` | unset | Set to anything to print request logs |
+
+`.env` is not loaded automatically. Set the variables in your shell, for example
+`$env:CATALOGUEAI_WHATSAPP_NUMBER = "+91 90000 00042"`.
+
+## Architecture
+
+```
+src/catalogueai/
+  cli.py            argparse CLI (sample / template / validate / build / approve / list / publish /
+                    serve / serve-cloud)
+  webapp.py         stdlib web UI over publishing.py; login, Origin check, public /c/
+  sample.py         invented sample sheet (openpyxl) + Pillow-drawn product photos
+  loader.py         xlsx -> RawRow (keeps the Excel row number) -> Product
+  validate.py       row-numbered validation issues + text report
+  copywriter.py     CopyWriter interface: TemplateCopyWriter (default), AnthropicCopyWriter
+                    (optional, injected client); generate_copy() runs the fact check and falls back
+  factcheck.py      FACTS ONLY checker: numbers, materials, claims and superlatives must appear in the row
+  outputs/
+    pdf_catalogue.py  reportlab: cover, category sections, photo cards
+    web.py            static HTML; cards are rendered on the server side, plus embedded JSON data
+    sharecards.py     wa.me URL builder + Pillow/qrcode PNG cards (URL also stored in PNG metadata)
+    pricelists.py     per-tier xlsx (Arial, formula discount column) + PDF table
+  web_assets/       styles.css, app.js (search/filter; makes no network requests),
+                    factcheck.js (browser preview of factcheck.py, used by the demo page)
+  publishing.py     build into drafts/, manifest + content hash, approve, publish, list
+```
+
+Other folders: `demo/` (landing page with plans and prices; `python demo/build_demo.py` builds it
+from a fresh sample run), `deploy/` (Cloud Run script, Cloudflare proxy), `Dockerfile`,
+`.github/workflows/test.yml` (tests on every push).
+
+Build folder layout: `catalogue.pdf`, `web/`, `share-cards/`, `price-lists/`, `source/products.xlsx`,
+`validation-report.txt`, `copy-report.json`, `manifest.json`, and `approval.json` once approved.
+The content hash is a SHA-256 over the sorted `path<TAB>sha256` lines of every file except
+`manifest.json` and `approval.json`.
+
+The LLM writer sends only that product's sheet fields, with an instruction to use those facts
+only. It calls the Anthropic Messages API (`claude-opus-5-5`, low effort, server-side refusal
+fallback). Any error or refusal falls back to the template, and the fact checker still runs on
+everything the writer returns.
+
+## Languages and native review
+
+All output is currently in English. Every Telugu, Hindi or Tamil string must be listed in
+[NATIVE_REVIEW.md](NATIVE_REVIEW.md) with the status "needs native-speaker review". There are
+**0 such strings** today.
+
+## Plans and prices (proposed, not on sale)
+
+The demo page shows proposed launch prices: Starter ₹999 (up to 25 products), Business ₹2,999 (up to
+100), Distributor ₹7,999 (up to 500), one-time, and Maintenance ₹999 a month for rebuilds. Payments
+are not switched on and plan limits are not enforced in the app yet.
 
 ## Going live (not done)
 
-1. Hosting for the web app and published catalogues (for example a small container or serverless app plus
-   object storage for images and PDFs), with a stable catalogue URL per seller.
-2. Seller accounts and login, one workspace per seller, upload size and rate limits.
-3. A payment gateway for the plans (the demo shows ₹999 / ₹2,999 / ₹7,999 one-time and ₹999 a month).
-4. A real WhatsApp Business number per seller in the workbook; optionally the WhatsApp catalogue API.
-5. Optional: an Anthropic API key for AI polish, billed separately from any Claude subscription.
+1. Hosting: prepared in [DEPLOY.md](DEPLOY.md) (Cloud Run + Cloud Storage, optional Cloudflare proxy).
+2. Seller accounts and login, one workspace per seller, upload size and rate limits per plan.
+3. A payment gateway for the plans.
+4. The seller's real business name, WhatsApp number and email in the environment variables above.
+5. Optional: an Anthropic API key for the LLM writer, billed separately from any Claude subscription.
 6. Terms of service and a privacy note (sellers upload their own photos and prices).
+
+## Testing
+
+See [TESTING.md](TESTING.md). Run the tests with `.venv\Scripts\python -m pytest`
+(Linux/macOS: `.venv/bin/python -m pytest`).

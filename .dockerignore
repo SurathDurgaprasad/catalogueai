@@ -1,9 +1,11 @@
 **/__pycache__
 .pytest_cache
 .git
+.venv
+.env
 tests
-sample
-sample-output
 demo
+drafts
+published
+input
 work
-*.md

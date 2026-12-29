@@ -1,14 +1,18 @@
-# Hosting CatalogueAI
+# Hosting catalogueai
 
-Status (Dec 27, 2026): everything below is prepared and tested locally. Nothing is deployed and no
-account has been created. Each account is opened by you; each deploy step waits for your yes.
+Status: everything below is prepared. Nothing is deployed and no account has been created. Each
+account is opened by you; each deploy step waits for your yes.
+
+The hosted app is the same engine as the CLI: `catalogueai serve-cloud` runs the web UI
+(`src/catalogueai/webapp.py`) over a workspace folder at `CATALOGUEAI_DATA` (default `/data`), with
+`input/`, `drafts/<build-id>/` and `published/<build-id>/` inside it.
 
 ## Recommended setup
 
 | Part | Service | Why |
 |---|---|---|
-| Web app (upload, approve, publish) and public catalogue pages | Google Cloud Run, Mumbai (asia-south1) | Runs the Python container as is (ReportLab and Pillow need a real Python runtime); scales to zero, so it costs nothing while idle |
-| Seller data (workbook, photos, approvals, published files) | Cloud Storage bucket mounted at `/data` | No code change: the app keeps writing files; data survives restarts and redeploys |
+| Web app (upload, build, approve, publish) and the public catalogue page | Google Cloud Run, Mumbai (asia-south1) | Runs the Python container as is (ReportLab and Pillow need a real Python runtime); scales to zero, so it costs nothing while idle |
+| Seller data (sheet, photos, draft and published builds) | Cloud Storage bucket mounted at `/data` | No code change: the app keeps writing files; data survives restarts and redeploys |
 | App password | Secret Manager | Never in code, chat or the repository |
 | Your own domain | Cloudflare DNS + a small Worker proxy (`deploy/cloudflare-worker/`) | Same Cloudflare account and domain as PelliVerse; HTTPS included |
 | Source | Private GitHub repository | Same GitHub account as the other products; tests run on every push (`.github/workflows/test.yml`) |
@@ -34,8 +38,8 @@ Google Cloud needs a billing account with a card even for free-tier use. Set a b
 
 1. **Google Cloud**: create a project (e.g. `catalogueai-prod`), link a billing account, add a budget alert.
    Install the gcloud CLI on your laptop, or use Cloud Shell in the browser, and run `gcloud auth login`.
-2. **GitHub** (if not already done for PelliVerse): a private repository `catalogueai`; connect it to Claude
-   so I can push this code.
+2. **GitHub**: done. The private repository `catalogueai` exists; CI (`.github/workflows/test.yml`) runs
+   the tests on every push.
 3. **Cloudflare + domain** (shared with PelliVerse): only needed for a custom address like
    `catalogue.yourdomain.in`. The app works on its `run.app` address without it.
 
@@ -57,9 +61,20 @@ The script pauses before every step and shows what it will create:
    with the bucket mounted at `/data`.
 6. Prints the app address and checks `/healthz`.
 
-Then open the address, sign in as `admin` with your password, upload a price list and photos,
-approve, and publish. Buyers use `<address>/c/`. Put that link in the workbook's **Catalogue URL**
-field before you publish, so the PDF's QR code points to it.
+Then open the address, sign in as `admin` with your password, upload the product sheet and photos
+(files or one .zip), build, preview the draft, approve it with your name, and publish. Buyers use
+`<address>/c/` (and `<address>/c/catalogue.pdf`).
+
+Business details on the outputs come from environment variables, not the sheet. Set them on the
+service before the first build (they are placeholders until then):
+
+```bash
+gcloud run services update catalogueai --region asia-south1 \
+  --update-env-vars "CATALOGUEAI_BUSINESS_NAME=Your Business,CATALOGUEAI_WHATSAPP_NUMBER=+91 9xxxx xxxxx,CATALOGUEAI_CONTACT_EMAIL=sales@yourdomain.in"
+```
+
+Optional AI copy: add an `anthropic-api-key` secret and `--set-secrets ANTHROPIC_API_KEY=anthropic-api-key:latest`,
+and build the image with `--build-arg EXTRAS=llm`. Without a key the deterministic template writer is used.
 
 ### Custom domain (optional)
 
@@ -72,21 +87,29 @@ field before you publish, so the PDF's QR code points to it.
 ## Security in hosted mode
 
 - The app refuses to start on a public address unless `CATALOGUEAI_PASSWORD` is set.
-- Everything except `/c/` (the published catalogue page and its PDF) and `/healthz` needs the login.
-  Dealer price lists, approvals and the workbook are never served publicly.
+- Everything except `/c/` (the latest published build's web catalogue and its `catalogue.pdf`) and
+  `/healthz` needs the login. Drafts, dealer price lists, the manifest and the sheet are never served publicly.
 - Form posts must come from the app's own page (Origin check), which blocks cross-site form tricks.
 - Uploaded zips are flattened to image files only; paths outside the data folder can't be reached.
+- Publishing still needs an approved build whose content hash is unchanged, exactly as on the CLI.
 - The container runs as a non-root user.
 - `max-instances=1` keeps one writer for the files; this is a single-seller setup.
+- Check once after the first deploy: a build is written to `drafts/.tmp-*` and then renamed. On a
+  Cloud Storage mount, folder renames are not atomic. If a build ever shows up half-written, switch
+  the data volume to a bucket with hierarchical namespace enabled, or to a Filestore/NFS volume.
 
-## Tested here (Dec 27)
+## Tested
 
-- 16 automated tests, including login, cross-site post blocking, public versus private files,
-  and refusal to start without a password.
-- The container image built and ran: health check, 401 without login, upload of the sample workbook and
-  photos, approve, publish, public page and PDF at `/c/`, dealer list not reachable, runs as uid 10001.
-- Not tested: an actual Cloud Run deploy and the Cloud Storage mount, since no Google Cloud account
-  exists yet. The `gcloud` flags were checked against the installed gcloud's help.
+- Automated (`tests/test_webapp.py`, no network): login required for everything but `/c/` and
+  `/healthz`, wrong password refused, cross-site and Origin-less posts refused in hosted mode,
+  allowed custom-domain origin accepted, drafts and price lists not reachable from `/c/` (including
+  `..` and `%2e%2e` paths), zip uploads flattened, refusal to bind a public address without a password,
+  and a full upload -> build -> approve -> publish run through the UI.
+- Not tested here: building and running the container (no Docker in this environment), an actual
+  Cloud Run deploy, the Cloud Storage mount and the Cloudflare proxy. main's earlier container run
+  (Dec 27) was for main's previous engine, so build and run the image once before deploying:
+  `docker build -t catalogueai . && docker run --rm -p 8080:8080 -e CATALOGUEAI_PASSWORD=test-only-pass catalogueai`,
+  then open http://127.0.0.1:8080/.
 
 ## Before selling to other sellers (not built yet)
 
@@ -94,4 +117,5 @@ field before you publish, so the PDF's QR code points to it.
   instead of one shared password.
 - Razorpay checkout for the plans, and a webhook that unlocks a seller's plan.
 - Upload limits per plan (25, 100, 500 products) enforced in the app.
+- Per-product approval and in-app copy edits (the current flow approves a whole build).
 - Terms, privacy and refund pages.

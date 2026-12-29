@@ -1,4 +1,4 @@
-// Puts CatalogueAI on your own domain through Cloudflare, in front of Cloud Run.
+// Puts catalogueai on your own domain through Cloudflare, in front of Cloud Run.
 // Set ORIGIN in wrangler.toml to the Cloud Run URL (https://catalogueai-xxxx.a.run.app).
 export default {
   async fetch(request, env) {
