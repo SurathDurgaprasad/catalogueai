@@ -1,0 +1,11 @@
+**/__pycache__
+.pytest_cache
+.git
+.venv
+.env
+tests
+demo
+drafts
+published
+input
+work
