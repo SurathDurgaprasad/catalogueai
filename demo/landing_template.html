@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CatalogueAI demo</title>
-<meta name="claude:search" content="Demo page for CatalogueAI, a tool that turns an Excel product sheet and photos into a print-ready PDF catalogue, a searchable online catalogue with WhatsApp enquiry, a WhatsApp QR card for every product and a price list for each dealer tier. Visitors flip through the sample PDF, look at the cards, try the facts check that flags invented claims, browse the sample catalogue for a fictional kitchenware seller and see proposed prices. A spreadsheet fanning out into catalogue pages on a clean light ground with brass, terracotta and indigo accents.">
-<meta name="description" content="CatalogueAI turns an Excel product sheet and photos into a PDF catalogue, an online catalogue with WhatsApp enquiry, WhatsApp QR cards and dealer price lists. Sample data only.">
+<meta name="claude:search" content="Demo page for CatalogueAI, a tool that turns an Excel product sheet and photos into a print-ready PDF catalogue, a searchable online catalogue with WhatsApp enquiry, a WhatsApp QR card for every product and a price list for each dealer tier. Visitors flip through the sample PDF, look at the cards, try the facts check that flags invented claims, browse the sample catalogue for a fictional kitchenware seller, and write a description with their own Claude key. Free and open source. A spreadsheet fanning out into catalogue pages on a clean light ground with brass, terracotta and indigo accents.">
+<meta name="description" content="CatalogueAI turns an Excel product sheet and photos into a PDF catalogue, an online catalogue with WhatsApp enquiry, WhatsApp QR cards and dealer price lists. Free and open source (MIT). Sample data only.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -203,7 +203,7 @@ section{padding-block:clamp(56px,8vw,104px)}
 .addr span{flex:1;background:var(--paper);border-radius:999px;padding:6px 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .site iframe{display:block;width:100%;height:min(820px,80vh);border:0;background:#f5f5f1}
 
-/* pricing as a trade price list */
+/* free and open source, set as a trade price list */
 .plist{margin-top:40px;border-top:1.5px solid var(--ink)}
 .prow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,2fr) minmax(0,.9fr);gap:12px 24px;padding:22px 0;border-bottom:1px solid var(--line);align-items:baseline}
 .prow.head{padding:10px 0;color:var(--muted);font-size:14px}
@@ -213,6 +213,38 @@ section{padding-block:clamp(56px,8vw,104px)}
 .prow .amt{text-align:right;font-weight:700;font-size:30px;font-variant-numeric:tabular-nums;line-height:1}
 .prow .amt small{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-top:4px}
 .prow.mark{background:linear-gradient(90deg,color-mix(in srgb,var(--brass) 14%,transparent),transparent 70%);padding-left:12px;margin-left:-12px}
+.prow .amt.key{font-size:22px}
+.oss{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(20px,3vw,40px);margin-top:44px;align-items:start}
+.oss>div{display:grid;gap:12px;align-content:start}
+.cmd{margin:0;background:var(--sunk);border-left:4px solid var(--brass);border-radius:4px 12px 12px 4px;padding:14px 16px;overflow-x:auto;font:14px/1.7 ui-monospace,Consolas,monospace;white-space:pre}
+.star{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px}
+.star .acts{margin-top:6px}
+
+/* your Claude key */
+.kbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-weight:500;cursor:pointer}
+.kbtn:hover{border-color:var(--act)}
+.kbtn .dot{flex:0 0 9px;height:9px;border-radius:50%;background:var(--brass)}
+.kbtn.on .dot{background:var(--ok-bar)}
+.kst{display:inline-flex;gap:8px;align-items:center;justify-self:start;font-weight:500;font-size:14px;padding:5px 12px;border-radius:999px;background:var(--sunk)}
+.kst::before{content:"";flex:0 0 9px;height:9px;border-radius:50%;background:var(--brass)}
+.kst.on{background:var(--ok)}.kst.on::before{background:var(--ok-bar)}
+.kd{border:0;border-radius:18px;padding:0;width:min(540px,94vw);max-height:92vh;background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+.kd::backdrop{background:rgb(37 26 18/.5)}
+.kd>div{padding:clamp(18px,3vw,26px);display:grid;gap:14px}
+.kd-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.kd-top h2{font-size:28px}
+.xbtn{flex:0 0 44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:22px;line-height:1}
+.kf{display:grid;gap:10px}
+.kf .l{font-weight:500}
+.kf input[type=password]{min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--ground);width:100%}
+.kf input[type=password]:focus{border-color:var(--act)}
+.kf input[aria-invalid=true]{border-color:var(--flag-bar)}
+.kf small{color:var(--muted);font-size:14px}
+.kmsg{font-size:15px;padding:8px 12px;border-radius:4px 10px 10px 4px;background:var(--ok);border-left:4px solid var(--ok-bar)}
+.kmsg.bad{background:var(--flag);border-color:var(--flag-bar)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--act)}
+.aiw{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 
 .live{background:light-dark(#2a1d14,#0f0b08);color:#f1ebe3}
 .live .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
@@ -223,6 +255,7 @@ footer{padding-block:28px;color:var(--muted);font-size:14px}
 
 @media(max-width:1100px){.tool{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tool .s3{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.tool .s3>h3{grid-column:1/-1}.toc{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){
+ .oss{grid-template-columns:minmax(0,1fr)}
  .hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "s" "c" "b";grid-template-rows:auto;row-gap:24px}.hero .acts{margin-top:0}
  .spread,.live .wrap{grid-template-columns:minmax(0,1fr)}
  .hero h1{max-width:16ch}
@@ -242,7 +275,8 @@ footer{padding-block:28px;color:var(--muted);font-size:14px}
 <a class="skip" href="#main">Skip to the demo</a>
 <header class="top"><div class="wrap">
   <a class="mark" href="#main" aria-label="CatalogueAI, back to top"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="4" y="6" width="12" height="20" rx="2" fill="#2c3e8f" transform="rotate(-14 10 26)"/><rect x="9" y="5" width="12" height="20" rx="2" fill="#b3502f" transform="rotate(-2 15 25)"/><rect x="14" y="5" width="12" height="20" rx="2" fill="#b98b2f" transform="rotate(12 20 25)"/></svg>CatalogueAI</a>
-  <nav aria-label="Page sections"><a href="#how">How it works</a><a href="#outputs">Outputs</a><a href="#check">Try the facts check</a><a href="#catalogue">Sample catalogue</a><a href="#pricing">Pricing</a></nav>
+  <nav aria-label="Page sections"><a href="#how">How it works</a><a href="#outputs">Outputs</a><a href="#check">Try the facts check</a><a href="#catalogue">Sample catalogue</a><a href="#free">Free and open source</a></nav>
+  <button class="kbtn" type="button" id="keyBtn" aria-haspopup="dialog"><span class="dot" aria-hidden="true"></span>Your Claude key</button>
 </div></header>
 
 <main id="main">
@@ -340,7 +374,7 @@ footer{padding-block:28px;color:var(--muted);font-size:14px}
 
 <section class="try" id="check"><div class="wrap">
   <h2>Try the facts check before approval</h2>
-  <p class="lead">Pick a product and edit its description. Add a claim the sheet doesn't support, like "5 year warranty", "dishwasher safe" or "best", and the check flags it before you can approve. This is the same rule set every build runs.</p>
+  <p class="lead">Pick a product and edit its description, or have Claude write one with your own key. Add a claim the sheet doesn't support, like "5 year warranty", "dishwasher safe" or "best", and the check flags it before you can approve. This is the same rule set every build runs.</p>
   <div class="tool">
     <div class="stp">
       <h3><i>1</i>Pick a product</h3>
@@ -350,6 +384,8 @@ footer{padding-block:28px;color:var(--muted);font-size:14px}
     </div>
     <div class="stp">
       <h3><i>2</i>Check the words</h3>
+      <div class="aiw"><button class="btn sm" type="button" id="aiWrite">Write with Claude</button><span class="kst" id="aiMode">Template mode: add your Claude key for AI-written results</span></div>
+      <p class="status" id="aiSaid" aria-live="polite" hidden></p>
       <div class="fld"><label for="draft">Description</label><textarea id="draft" aria-describedby="dhelp"></textarea><small id="dhelp">Only facts from the sheet row on the left may appear here.</small></div>
       <p class="sum" id="sum" aria-live="polite"></p>
       <ul class="flags" id="flags"></ul>
@@ -374,27 +410,62 @@ footer{padding-block:28px;color:var(--muted);font-size:14px}
   <p class="note" style="margin-top:14px"><a href="catalogue/index.html">Open the sample catalogue on its own page</a></p>
 </div></section>
 
-<section id="pricing" style="padding-top:0"><div class="wrap">
-  <h2>Pricing</h2>
-  <p class="lead">One-time builds by catalogue size, plus an optional monthly plan for price and stock updates.</p>
+<section id="free" style="padding-top:0"><div class="wrap">
+  <h2>Free and open source</h2>
+  <p class="lead">CatalogueAI is MIT licensed. Run it on your own computer or a free server, for your own shop or for the shops you help. There is nothing to buy and no account to open.</p>
   <div class="plist" role="list">
-    <div class="prow head" aria-hidden="true"><span>Plan</span><span>Size</span><span>Includes</span><span style="text-align:right">Price</span></div>
-    <div class="prow" role="listitem"><div><h3>Starter</h3></div><p class="sz">Up to 25 products</p><ul><li>PDF catalogue</li><li>Online catalogue page with WhatsApp enquiry</li><li>WhatsApp QR card for every product</li></ul><p class="amt">₹999<small>one time</small></p></div>
-    <div class="prow mark" role="listitem"><div><h3>Business</h3><span class="fit">Most shops</span></div><p class="sz">Up to 100 products</p><ul><li>Everything in Starter</li><li>A price list for each dealer tier</li></ul><p class="amt">₹2,999<small>one time</small></p></div>
-    <div class="prow" role="listitem"><div><h3>Distributor</h3></div><p class="sz">Up to 500 products</p><ul><li>Everything in Business</li><li>Room for a full wholesale range</li></ul><p class="amt">₹7,999<small>one time</small></p></div>
-    <div class="prow" role="listitem"><div><h3>Maintenance</h3></div><p class="sz">For any catalogue size</p><ul><li>Rebuild after price or stock changes</li><li>Same catalogue link after every rebuild</li><li>Cards for new products</li></ul><p class="amt">₹999<small>a month</small></p></div>
+    <div class="prow head" aria-hidden="true"><span>What you get</span><span>Where</span><span>Includes</span><span style="text-align:right">Cost</span></div>
+    <div class="prow" role="listitem"><div><h3>Every output</h3></div><p class="sz">Any catalogue size</p><ul><li>PDF catalogue</li><li>Online catalogue page with WhatsApp enquiry</li><li>WhatsApp QR card for every product</li><li>A price list for each dealer tier</li></ul><p class="amt">Free</p></div>
+    <div class="prow mark" role="listitem"><div><h3>Facts check and approval</h3><span class="fit">Every build</span></div><p class="sz">Before anything is published</p><ul><li>Descriptions use only facts from your own sheet</li><li>Nothing goes out until a person approves the build</li></ul><p class="amt">Free</p></div>
+    <div class="prow" role="listitem"><div><h3>The source code</h3></div><p class="sz">On GitHub</p><ul><li>Python command line and a small web app</li><li>Change it, host it, share it under the MIT licence</li></ul><p class="amt">Free</p></div>
+    <div class="prow" role="listitem"><div><h3>AI-written descriptions</h3></div><p class="sz">Optional</p><ul><li>Use your own Claude API key; it stays in your browser</li><li>Without a key, the template writes every description</li></ul><p class="amt key">Your own key<small>usage billed to you by Anthropic</small></p></div>
   </div>
-  <p class="note" style="margin-top:16px">Proposed launch prices. Payments aren't switched on in this demo, so the plans can't be bought yet.</p>
+  <div class="oss">
+    <div>
+      <h3>Run it yourself in 2 minutes</h3>
+      <p class="note">Needs Python 3.12 or newer. These commands make the sample sheet and open the web app on your computer.</p>
+      <pre class="cmd" id="runCmds">git clone {{REPO_URL}}.git
+cd catalogueai
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt -e .
+.venv/bin/catalogueai sample input
+.venv/bin/catalogueai serve</pre>
+      <div class="rowa"><button class="btn sm" type="button" id="cmdCopy">Copy the commands</button><span class="said" id="cmdSaid" aria-live="polite"></span></div>
+      <p class="note">Then open http://127.0.0.1:8765, press "Load the sample sheet and photos", and build. Windows commands are in the README.</p>
+    </div>
+    <div class="star">
+      <h3>Help it grow</h3>
+      <p class="note">A star helps other small sellers find it. Bug reports, fixes and translations are welcome too.</p>
+      <div class="acts"><a class="btn pri" href="{{REPO_URL}}">Star on GitHub</a><a class="btn" href="{{REPO_URL}}#readme">Read the guide</a></div>
+    </div>
+  </div>
 </div></section>
 
 <section class="live"><div class="wrap">
-  <div><h2>Ready for a real shop's catalogue</h2><p>The generator, the approval step and the web app work today. Going live needs hosting, a payment gateway and a login for each seller.</p></div>
-  <a class="btn" href="catalogue/index.html">Browse the sample</a>
+  <div><h2>Make the catalogue for your own shop</h2><p>Download the template, fill in your products and photos, and build everything on your own computer. Your sheet and photos never leave it unless you choose to publish.</p></div>
+  <a class="btn" href="{{REPO_URL}}#run-it-locally">Get started</a>
 </div></section>
 </main>
-<footer><div class="wrap">CatalogueAI demo build. The sample business and all its details are fictional.</div></footer>
+<footer><div class="wrap">CatalogueAI is free and open source under the MIT licence. <a href="{{REPO_URL}}">Source on GitHub</a>. The sample business and all its details are fictional.</div></footer>
 
+<dialog class="kd" id="keyDlg" aria-labelledby="kd-h">
+  <div data-byok>
+    <div class="kd-top"><h2 id="kd-h">Your Claude API key</h2><button class="xbtn" type="button" id="keyClose" aria-label="Close">&times;</button></div>
+    <p class="kst" data-byok-state>Template mode: add your Claude key for AI-written results</p>
+    <form class="kf" data-byok-form novalidate>
+      <label class="l" for="byok-key">API key</label>
+      <input id="byok-key" type="password" name="claude-key" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="byok-help byok-msg" data-byok-input>
+      <small id="byok-help">Your key stays in this browser. It is sent only with your own AI requests and is never stored on our server. Get a key at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">https://platform.claude.com/settings/keys</a>. Usage is billed to your own Anthropic account.</small>
+      <p class="kmsg" id="byok-msg" role="status" aria-live="polite" hidden data-byok-msg></p>
+      <label class="chk"><input type="checkbox" data-byok-remember> Remember on this device</label>
+      <div class="rowa"><button class="btn pri sm" type="submit">Save key</button><button class="btn sm" type="button" data-byok-forget>Remove key</button></div>
+    </form>
+  </div>
+</dialog>
+
+<script src="config.js"></script>
 <script>{{FACTCHECK_JS}}</script>
+<script>{{BYOK_JS}}</script>
 <script>
 {
 const F = {{DATA}};
@@ -452,6 +523,28 @@ const showTier = i => {
 $('tierChips').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) showTier(+b.dataset.t); });
 if (PRICES.tiers.length) showTier(0);
 
+/* run it yourself */
+$('cmdCopy').addEventListener('click', () => copy($('runCmds').textContent, $('cmdSaid'), 'Copied. Paste them into a terminal.'));
+
+/* your Claude key */
+const K = window.CatalogueKey;
+const dlg = $('keyDlg');
+let opener = null;
+const openKey = from => { opener = from; dlg.showModal(); $('byok-key').focus(); };
+const paintKey = () => {
+  $('keyBtn').classList.toggle('on', K.has());
+  const m = $('aiMode'), base = K.apiBase();
+  m.textContent = !base ? 'Template mode: this copy of the page has no CatalogueAI server set in config.js'
+    : K.has() ? K.stateText() : K.TEMPLATE;
+  m.classList.toggle('on', !!base && K.has());
+};
+$('keyBtn').addEventListener('click', e => openKey(e.currentTarget));
+$('keyClose').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener('close', () => { if (opener) opener.focus(); });
+K.onChange(paintKey);
+paintKey();
+
 /* facts check */
 let cur = 0;
 const approved = {};
@@ -463,6 +556,7 @@ const pick = i => {
   $('psku').textContent = `SKU ${p.sku}`;
   $('facts').innerHTML = p.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
   $('draft').value = approved[p.sku] ?? p.draft;
+  $('aiSaid').hidden = true;
   run();
 };
 const preview = ok => {
@@ -492,7 +586,26 @@ const run = () => {
 $('picks').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) pick(+b.dataset.i); });
 $('draft').addEventListener('input', run);
 $('approve').addEventListener('click', () => { approved[F[cur].sku] = $('draft').value; run(); });
-$('reset').addEventListener('click', () => { $('draft').value = F[cur].draft; run(); });
+$('reset').addEventListener('click', () => { $('draft').value = F[cur].draft; $('aiSaid').hidden = true; run(); });
+const aiSay = (text, cls) => { const el = $('aiSaid'); el.hidden = false; el.className = 'status' + (cls ? ' ' + cls : ''); el.textContent = text; };
+$('aiWrite').addEventListener('click', async e => {
+  const btn = e.currentTarget, base = K.apiBase(), p = F[cur];
+  if (!base) { aiSay('AI writing needs a CatalogueAI server, and this copy of the page has none set in config.js. The template draft stays.', 'back'); return; }
+  if (!K.has()) { aiSay('Add your Claude API key first, then press Write with Claude again.', 'back'); openKey(btn); return; }
+  btn.disabled = true; btn.textContent = 'Writing with Claude';
+  try {
+    const r = await fetch(base + '/api/copy', {method: 'POST', headers: Object.assign({'Content-Type': 'application/json'}, K.headers()), body: JSON.stringify({product: p.row})});
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok) { aiSay(out.error || `The CatalogueAI server answered with error ${r.status}. Try again later.`, 'back'); return; }
+    if (F[cur] !== p) return;
+    $('draft').value = out.text; run();
+    if (out.source === 'llm') aiSay('Claude wrote this from the sheet row and it passed the facts check. Read it, then approve.', 'done');
+    else if ((out.violations || []).length) aiSay(`Claude added ${out.violations.length === 1 ? 'something' : out.violations.length + ' things'} the sheet does not say (${out.violations.map(v => v.text).join(', ')}), so the template copy is shown instead.`, 'back');
+    else aiSay((out.error ? 'Claude could not write this one: ' + out.error : 'The server used template copy.') + ' The template copy is shown.', 'back');
+  } catch (err) {
+    aiSay(`Could not reach the CatalogueAI server at ${base}. Check the connection and try again.`, 'back');
+  } finally { btn.disabled = false; btn.textContent = 'Write with Claude'; }
+});
 pick(0);
 }
 </script>

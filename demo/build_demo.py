@@ -4,7 +4,11 @@
 
 Needs the package installed (pip install -e .) and `pdftoppm` (poppler-utils) for the PDF
 page pictures. Writes DEST/index.html, DEST/catalogue/ (the sample web catalogue) and
-DEST/assets/ (PDF pages and WhatsApp cards). All sample data is invented.
+DEST/assets/ (PDF pages and WhatsApp cards), and copies demo/config.js to DEST unless one is
+already there. All sample data is invented.
+
+The page is static (GitHub Pages ready, relative paths only). "Write with Claude" calls the
+CatalogueAI server named by apiBase in config.js; with no server set, it stays in template mode.
 """
 from __future__ import annotations
 
@@ -36,6 +40,7 @@ CARD_NOTES = ("WhatsApp card with an enquiry QR code", "MRP and minimum order co
               "One 1080 x 1350 card per product", "The QR code opens a prefilled WhatsApp enquiry")
 PHONE_SKUS = ("KW-KAD-001", "KW-STO-008", "KW-PRC-004", "KW-SRV-011")
 HERO_ROWS = 8
+REPO_URL = "https://github.com/SurathDurgaprasad/catalogueai"
 
 
 def _page_captions(pdf: Path, n_pages: int, categories: list[str]) -> list[str]:
@@ -112,7 +117,11 @@ def build(dest: Path) -> Path:
         facts += [("Facts", "; ".join(p.facts))] if p.facts else []
         data.append({"sku": p.sku, "name": p.name, "img": f"catalogue/images/{p.photo}",
                      "size": p.size, "material": p.material, "mrp": f"\u20b9{money(p.mrp)}", "moq": p.moq,
-                     "source": p.source_fields(), "facts": facts, "draft": copies[sku]["text"]})
+                     "source": p.source_fields(), "facts": facts, "draft": copies[sku]["text"],
+                     # the sheet row as /api/copy expects it, for "Write with Claude"
+                     "row": {"sku": p.sku, "name": p.name, "category": p.category, "size": p.size,
+                             "material": p.material, "mrp": p.mrp, "moq": p.moq, "facts": p.facts,
+                             "tiers": p.tiers}})
 
     cfg = Config.from_env()
     cards = []
@@ -128,10 +137,13 @@ def build(dest: Path) -> Path:
                                        for p in ordered]}
     pages = [[f"assets/pdf-{i + 1}.jpg", cap] for i, cap in enumerate(captions[:n_pages])]
 
-    js = (resources.files("catalogueai") / "web_assets" / "factcheck.js").read_text(encoding="utf-8")
+    assets_dir = resources.files("catalogueai") / "web_assets"
+    js = (assets_dir / "factcheck.js").read_text(encoding="utf-8")
+    byok = (assets_dir / "byok.js").read_text(encoding="utf-8")
     page = (HERE / "landing_template.html").read_text(encoding="utf-8")
     values = {
-        "{{FACTCHECK_JS}}": js.replace("</", "<\\/"),
+        "{{FACTCHECK_JS}}": js.replace("</", "<\\/"), "{{BYOK_JS}}": byok.replace("</", "<\\/"),
+        "{{REPO_URL}}": REPO_URL,
         "{{DATA}}": _js(data), "{{VOCAB}}": _js(vocabulary()), "{{CARDS}}": _js(cards),
         "{{PAGES}}": _js(pages), "{{PRICES}}": _js(prices),
         "{{SHEET_ROWS}}": _sheet_rows(list(products.values()), tiers[0] if tiers else "gold"), "{{PHONE_GRID}}": _phone_grid(ordered),
@@ -143,6 +155,8 @@ def build(dest: Path) -> Path:
         page = page.replace(k, v)
     out = dest / "index.html"
     out.write_text(page, encoding="utf-8")
+    if not (dest / "config.js").exists():
+        shutil.copy2(HERE / "config.js", dest / "config.js")
     return out
 
 
