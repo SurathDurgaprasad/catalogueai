@@ -1,0 +1,61 @@
+# Builds the static demo page (demo/build_demo.py) and publishes it to GitHub Pages.
+# The deploy job is skipped while the repository is private.
+# Optional: set the repository variable CATALOGUEAI_API_BASE (for example
+# https://your-user-catalogueai.hf.space) to turn on "Write with Claude" on the page.
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install poppler (PDF page pictures)
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Install CatalogueAI
+        run: |
+          pip install -r requirements.txt
+          pip install -e .
+      - name: Build the demo page
+        run: python demo/build_demo.py _site
+      - name: Point the page at a CatalogueAI server (optional)
+        env:
+          API_BASE: ${{ vars.CATALOGUEAI_API_BASE }}
+        run: |
+          if [ -n "$API_BASE" ]; then
+            python -c 'import json, os; open("_site/config.js", "w").write("window.CATALOGUEAI_CONFIG = { apiBase: %s };\n" % json.dumps(os.environ["API_BASE"]))'
+            echo "config.js points at $API_BASE"
+          else
+            echo "No CATALOGUEAI_API_BASE variable: the page runs in template mode."
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - id: deployment
+        uses: actions/deploy-pages@v4

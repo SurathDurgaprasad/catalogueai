@@ -1,0 +1,51 @@
+# Pushes this repository to a Hugging Face Space (Docker SDK, free CPU basic) as a public demo.
+# Run it by hand from the Actions tab. Needs:
+#   secret   HF_TOKEN  a Hugging Face access token with write access to the Space
+#   variable HF_SPACE  the Space, as user/space-name (create it first, SDK "Docker", blank)
+# The pushed copy uses hf-space/README.md as its README (the Space settings) and turns on the
+# public demo mode (CATALOGUEAI_PUBLIC_DEMO=1). No API key is ever sent to the Space.
+name: deploy-hf-space
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the Space settings
+        id: check
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE" ]; then
+            echo "::notice::Set the HF_TOKEN secret and the HF_SPACE variable (user/space-name) to deploy. Nothing was pushed."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Push to the Space
+        if: steps.check.outputs.ready == 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/space"
+          mkdir -p "$out"
+          git archive HEAD | tar -x -C "$out"
+          rm -rf "$out/.github"
+          cp hf-space/README.md "$out/README.md"
+          printf '\n# Hugging Face Space: public demo, a private temporary workspace per visitor, no login.\nENV CATALOGUEAI_PUBLIC_DEMO=1\n' >> "$out/Dockerfile"
+          cd "$out"
+          git init -q -b main
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Deploy ${GITHUB_SHA::7} from GitHub"
+          git push --force "https://hf-user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" main
+          echo "Pushed to https://huggingface.co/spaces/${HF_SPACE}"
