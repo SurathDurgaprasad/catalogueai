@@ -45,7 +45,7 @@ out.forgot = { session: session.size(), local: local.size(), has: K.has(), state
   headers: Object.keys(K.headers()).length, msg: msg.textContent };
 input.value = "not-an-anthropic-key"; remember.checked = false; form.fire("submit");
 out.warn = { has: K.has(), bad: msg.classList.s.has("bad"), msg: msg.textContent };
-window.CATALOGUEAI_CONFIG = { apiBase: "https://example-catalogueai.hf.space/" };
+window.CATALOGUEAI_CONFIG = { apiBase: "https://example-catalogueai.onrender.com/" };
 out.base = K.apiBase();
 console.log(JSON.stringify(out));
 """
@@ -70,4 +70,4 @@ def test_byok_js_storage_and_form(tmp_path):
     assert f["session"] == 0 and f["local"] == 0 and not f["has"] and f["headers"] == 0
     assert f["state"].startswith("Template mode") and "removed" in f["msg"]
     assert o["warn"]["has"] and o["warn"]["bad"] and "sk-ant-" in o["warn"]["msg"]
-    assert o["base"] == "https://example-catalogueai.hf.space"
+    assert o["base"] == "https://example-catalogueai.onrender.com"

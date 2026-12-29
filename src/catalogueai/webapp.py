@@ -14,7 +14,7 @@ Bring your own key: AI copy uses the visitor's own Anthropic key, sent per reque
 ``X-Anthropic-Key`` header. The key is used for that request only. It is never stored,
 logged or returned. Without it the template writer is used.
 
-Public demo mode (``CATALOGUEAI_PUBLIC_DEMO=1``, used on Hugging Face Spaces): no login,
+Public demo mode (``CATALOGUEAI_PUBLIC_DEMO=1``, used on the free Render service): no login,
 and every visitor gets a private, temporary workspace tied to a browser cookie, deleted
 after ``CATALOGUEAI_DEMO_TTL_HOURS`` (default 2).
 
@@ -641,8 +641,6 @@ def make_handler(app: App, sec: Security | None = None, demo: DemoSessions | Non
             return None
 
         def _frame_headers(self) -> dict:
-            if sec.demo:  # the Hugging Face Space page shows the app in a frame
-                return {"Content-Security-Policy": "frame-ancestors 'self' https://huggingface.co"}
             return {"X-Frame-Options": "DENY"}
 
         # ---- API -----------------------------------------------------------

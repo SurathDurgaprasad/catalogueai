@@ -24,7 +24,13 @@ address only. The autouse `no_network` fixture in `tests/conftest.py` patches
 `ANTHROPIC_API_KEY`, `USE_SERVER_KEY` and `CATALOGUEAI_PUBLIC_DEMO`. Every LLM test injects a fake
 client (the web app tests patch the client factory). Any real network call would fail the test.
 
-## Latest run (2026-12-29, Linux, open-source branch)
+## Latest run (2026-12-29, Linux, render-free branch)
+
+Command: `python -m pytest -q -p no:cacheprovider -o addopts=""` in the project venv, with node and
+pdftoppm present: **102 passed**, none skipped. `node --check` passes on `demo/config.js` and the
+three `web_assets/*.js` files. The Render deploy itself has not run, and the image was not built here.
+
+## Earlier run (2026-12-29, Linux, open-source branch)
 
 Command: `PYTHONPATH=src python3 -m pytest -p no:cacheprovider -o addopts=""`, Python 3.13.18,
 node 22, pdftoppm present. The `qrcode` package was not installed and could not be installed in
@@ -88,6 +94,7 @@ demo and JS-mirror tests were added.
 | `test_demo.py` | 1 | `demo/build_demo.py` builds the landing page from a fresh sample build; no placeholders left; the "Free and open source" section and GitHub link present, no pricing; the key dialog (password field, "Remember on this device") and `config.js` present; every image it references exists (skipped without pdftoppm) |
 | `test_byok.py` | 28 | Bring your own key: the `X-Anthropic-Key` header key builds the client; no header gives template copy even when the server has `ANTHROPIC_API_KEY`; the server key only with `USE_SERVER_KEY=1` (logged in) or a 127.0.0.1 server, never in the public demo; malformed headers ignored; error text scrubbed of the key; a rejected key stops after one call; a missing SDK falls back. `/api/copy`: template without a key, AI with one, the key absent from responses, headers, access logs and every file a build writes; bad input refused (400/415); CORS for the GitHub Pages origin and localhost with the key header, other origins refused; rate limit (429). Dashboard key panel present and never prefilled; `/assets/byok.js` served. Public demo: a visit creates nothing, posts without Origin refused, each browser its own workspace and drafts, sessions expire and are capped, path-like cookies ignored, public bind allowed only in demo mode |
 | `test_byok_js.py` | 1 | `byok.js` in node with a stand-in DOM: never prefilled, empty save shows a field error and focuses it, save without "Remember" uses sessionStorage only, with it localStorage only, the input is cleared and the key never appears in the message, the header carries the key, remove clears both stores and returns to template mode, a non `sk-ant-` key warns, `apiBase` trailing slash trimmed (skipped without node) |
+| `test_render.py` | 3 | `render.yaml` is one free Docker web service with health check `/healthz`, `CATALOGUEAI_PUBLIC_DEMO=1`, `USE_SERVER_KEY=0` and no key; the Dockerfile listens on `${PORT:-7860}` as a non-root user; no Hugging Face files are left |
 
 ## Manual checks done (2026-12-27)
 
@@ -113,7 +120,7 @@ demo and JS-mirror tests were added.
 - Output is English only. NATIVE_REVIEW.md lists 0 strings.
 - The key dialog, "Write with Claude", the dashboard key panel and the public demo sessions were
   tested through HTTP requests and a node stand-in DOM, not in a real browser. A real Claude call
-  with a visitor key, the Hugging Face Space and the Pages workflow have not run yet.
+  with a visitor key, the Render deploy and the Pages workflow have not run yet.
 
 ## Run on Linux with packages installed (2026-12-29)
 
