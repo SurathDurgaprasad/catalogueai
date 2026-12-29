@@ -82,6 +82,7 @@ demo and JS-mirror tests were added.
 - The web app was tested through HTTP requests only, not in a browser, and the container image was not
   built here (no Docker). The demo landing page's JavaScript was parsed but not run in a browser.
 - Browser behaviour of the search and filter UI is not covered by automated tests. It was checked manually once, by screenshot. The empty state (`?q=zzz`) was not checked visually.
+- The 2026-12-29 redesign (web catalogue enquiry list, web app page, demo landing page, PDF and card layout) was not seen in a browser. Its JavaScript was syntax-checked and run against a minimal stand-in DOM only, and the PDF pages and cards were looked at as rendered images.
 - The approval integrity check is hash-based, with no signatures. Someone with write access who edits the files, `manifest.json` and `approval.json` together could forge an approval. It is meant for a local workflow.
 - PDFs and PNG cards show prices as "Rs." because the built-in reportlab fonts have no rupee sign. The web catalogue shows ₹.
 - Fonts on the share cards depend on Windows fonts (Bahnschrift, Segoe UI) and fall back to Pillow's default font elsewhere.
